@@ -25,6 +25,7 @@ COLUMNS = [
     "macro_f1",
     "params",
     "size_mb",             # file size of this variant
+    "size_gzip_mb",        # same file, gzip level 9 (what pruning shrinks; see evaluate.gzipped_size_mb)
     "latency_pc_ms",       # median, TFLite, batch 1, 1 thread (see benchmark_latency.py)
     "latency_device_ms",
     "acc_corruptions_mean",

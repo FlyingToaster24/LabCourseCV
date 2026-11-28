@@ -23,6 +23,7 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 import argparse
 import csv
+import gzip
 import json
 from pathlib import Path
 
@@ -54,6 +55,11 @@ def compute_metrics(labels: np.ndarray, probs: np.ndarray, n_cls: int) -> tuple[
     per_class = [{"class_id": i, "precision": precision[i], "recall": recall[i], "f1": f1[i],
                   "support": int(cm[i].sum())} for i in range(n_cls)]
     return metrics, cm, per_class
+
+
+def gzipped_size_mb(path: Path) -> float:
+    """Size of the file after gzip (level 9), in MB. Pruned models only get smaller in this number."""
+    return len(gzip.compress(Path(path).read_bytes(), compresslevel=9)) / 1e6
 
 
 def predict(run_dir: Path, variant: str, ds):
@@ -103,6 +109,7 @@ def main() -> None:
     metrics, cm, per_class = compute_metrics(labels, probs, len(class_names))
     params = params or summary.get("params")
     size_mb = model_path.stat().st_size / 1e6
+    size_gzip_mb = gzipped_size_mb(model_path)
 
     latency = None
     if args.variant != "keras" and not args.no_latency:
@@ -115,6 +122,7 @@ def main() -> None:
     stem = f"{args.variant}_{args.split}"
     result = {"exp_id": args.exp_id, "variant": args.variant, "split": args.split, **metrics,
               "params": params, "size_mb": round(size_mb, 3),
+              "size_gzip_mb": round(size_gzip_mb, 3),
               "latency_pc_ms": latency["median_ms"] if latency else None, "latency": latency}
     (out / f"{stem}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     with open(out / f"{stem}_confusion.csv", "w", newline="", encoding="utf-8") as f:
@@ -132,7 +140,7 @@ def main() -> None:
 
     worst = sorted(per_class, key=lambda r: r["f1"])[:5]
     print(f"  top-1 {metrics['top1']:.4f} | top-5 {metrics['top5']:.4f} | macro-F1 {metrics['macro_f1']:.4f} "
-          f"| {size_mb:.2f} MB" + (f" | {latency['median_ms']:.2f} ms/image (1 thread)" if latency else ""))
+          f"| {size_mb:.2f} MB ({size_gzip_mb:.2f} MB gzipped)" + (f" | {latency['median_ms']:.2f} ms/image (1 thread)" if latency else ""))
     print("  weakest classes: " + ", ".join(f"{class_names[r['class_id']]} ({r['f1']:.2f})" for r in worst))
 
     if args.limit:
@@ -143,6 +151,7 @@ def main() -> None:
             "variant": args.variant, "split": args.split,
             "top1": metrics["top1"], "top5": metrics["top5"], "macro_f1": metrics["macro_f1"],
             "params": params, "size_mb": round(size_mb, 3),
+            "size_gzip_mb": round(size_gzip_mb, 3),
             "latency_pc_ms": latency["median_ms"] if latency else None,
             "config": summary.get("config", ""), "notes": args.notes,
         })
