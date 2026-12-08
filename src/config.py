@@ -51,6 +51,15 @@ DEFAULTS: dict[str, Any] = {
         "unfreeze": "all",       # all | N (only the last N backbone layers train in phase B)
         "early_stopping_patience": 3,
     },
+    "prune": {                   # only used by src/prune.py (method M4)
+        "base_run": "baseline_v1",
+        "sparsity": 0.0,         # target share of zero weights, e.g. 0.5; 0 = not pruned
+        "policy": "standard",    # standard (all conv + dense) | xnnpack (1x1 convs only, sparse TFLite)
+        "epochs": 8,             # fine-tuning epochs, ramp included
+        "ramp": 0.6,             # sparsity reaches the target after this share of the steps
+        "frequency": 100,        # steps between pruning updates
+        "lr": 5.0e-5,
+    },
 }
 
 

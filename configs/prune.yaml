@@ -1,0 +1,17 @@
+# M4 pruning: starts from the frozen baseline and fine-tunes while the weights are pruned.
+# Data and model settings are taken from runs/baseline_v1/config.yaml.
+# Sweep: python scripts/prune_sweep.py  (or one run with --set prune.sparsity=0.7 --set exp_id=...)
+
+exp_id: prune_std_s50
+owner: kevin
+method: pruning
+notes: Magnitude pruning of baseline_v1
+
+prune:
+  base_run: baseline_v1
+  sparsity: 0.5
+  policy: standard
+  epochs: 8
+  ramp: 0.6
+  frequency: 100
+  lr: 5.0e-5

@@ -66,6 +66,22 @@ Quick pipeline check (a few minutes, also without GPU): `python -m src.train con
 and `figures/` are in git: pull before you run, commit and push right after, so rows from different
 people do not conflict.
 
+## Pruning (M4)
+
+Starts from a trained run (default `baseline_v1`, copy `runs/baseline_v1/` from the NAS first) and
+fine-tunes it while TF-MOT zeroes out the smallest weights. Settings: `configs/prune.yaml`.
+
+```
+python scripts/prune_sweep.py --check                      # ~15-minute check on a tiny subset, nothing logged
+python scripts/prune_sweep.py --baseline                   # standard policy, 30/50/70/80 %, val rows + figure
+python scripts/prune_sweep.py --policy xnnpack             # only 1x1 convs, sparse TFLite for XNNPACK
+python -m src.prune configs/prune.yaml --set prune.sparsity=0.7 --set exp_id=prune_std_s70   # one run
+```
+
+Each run is a normal run folder (`runs/prune_std_s70/`), so `src.evaluate`, `src.export_tflite` and
+`src.plots` work on it as usual. `python -m src.plot_pruning` draws accuracy, gzipped size and latency
+against sparsity from `results/results.csv` into `figures/pruning/`.
+
 ## Conventions
 
 - Use `import tf_keras as keras`, not `tf.keras`. TF-MOT pruning and quantization-aware training only work with
@@ -87,6 +103,7 @@ data/           classes.txt, splits/*.csv (fixed, in git)
 docs/poster/    poster text drafts, one file per section
 figures/        poster figures per experiment (in git)
 results/        results.csv, one row per (experiment, variant, split)
-scripts/        make_splits.py, smoke_test.py, run_pipeline.py
-src/            config, data, augment, models, train, evaluate, export_tflite, benchmark_latency, plots
+scripts/        make_splits.py, smoke_test.py, run_pipeline.py, prune_sweep.py
+src/            config, data, augment, models, train, evaluate, export_tflite, benchmark_latency, plots,
+                prune, plot_pruning
 ```

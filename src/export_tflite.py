@@ -10,6 +10,10 @@ Variants (method M3 compares them):
     int8     full-integer: weights and activations int8, input and output uint8.
              Calibrated on 300 training images. Input = raw pixels 0..255.
 
+Runs pruned with the xnnpack policy (src/prune.py) are converted with EXPERIMENTAL_SPARSITY,
+so their pruned 1x1 convolutions are stored in sparse format for XNNPACK. Standard pruning
+stays dense like the baseline: it only shrinks the gzipped file.
+
 Writes runs/<exp_id>/model_<variant>.tflite and export.json (file sizes).
 """
 
@@ -43,7 +47,7 @@ def representative_dataset(img_size: int, n: int = 300, seed: int = 42):
     return gen
 
 
-def convert(model: keras.Model, variant: str, img_size: int, calib_images: int = 300) -> bytes:
+def convert(model: keras.Model, variant: str, img_size: int, calib_images: int = 300, sparse: bool = False) -> bytes:
     conv = tf.lite.TFLiteConverter.from_keras_model(model)
     if variant == "fp16":
         conv.optimizations = [tf.lite.Optimize.DEFAULT]
@@ -58,6 +62,8 @@ def convert(model: keras.Model, variant: str, img_size: int, calib_images: int =
         conv.inference_output_type = tf.uint8
     elif variant != "fp32":
         raise ValueError(f"Unknown variant {variant!r}, choose from {VARIANTS}")
+    if sparse:  # store the pruned weights in sparse format so XNNPACK can skip the zeros
+        conv.optimizations = [*conv.optimizations, tf.lite.Optimize.EXPERIMENTAL_SPARSITY]
     return conv.convert()
 
 
@@ -72,12 +78,14 @@ def main() -> None:
     cfg = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
     model = keras.models.load_model(run_dir / "model.keras", compile=False)
     img_size = cfg["data"]["img_size"]
+    prune = cfg.get("prune") or {}
+    sparse = prune.get("sparsity", 0) > 0 and prune.get("policy") == "xnnpack"
 
     info_path = run_dir / "export.json"
     info = json.loads(info_path.read_text(encoding="utf-8")) if info_path.exists() else {}
     for v in args.variants:
         print(f"Converting {args.exp_id} -> {v} ...")
-        data = convert(model, v, img_size, args.calib_images)
+        data = convert(model, v, img_size, args.calib_images, sparse=sparse)
         path = run_dir / f"model_{v}.tflite"
         path.write_bytes(data)
         info[v] = {"file": path.name, "size_mb": round(len(data) / 1e6, 3)}

@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 date,exp_id,owner,method,variant,split,top1,top5,macro_f1,params,size_mb,size_gzip_mb,latency_pc_ms,latency_device_ms,acc_corruptions_mean,acc_ucmerced,config,notes
-=======
-date,exp_id,owner,method,variant,split,top1,top5,macro_f1,params,size_mb,latency_pc_ms,latency_device_ms,acc_corruptions_mean,acc_ucmerced,config,notes
-2026-11-28,baseline_v1,team,baseline,keras,val,0.908889,0.993968,0.909651,2315629,9.788,,,,,configs/baseline.yaml,
-2026-11-28,baseline_v1,team,baseline,keras,test,0.910952,0.993492,0.911724,2315629,9.788,,,,,configs/baseline.yaml,
-2026-11-28,baseline_v1,team,baseline,fp32,test,0.910952,0.993492,0.911724,2315629,9.101,5.738,,,,configs/baseline.yaml,
-2026-11-28,baseline_v1,team,baseline,int8,test,0.902222,0.984603,0.903107,2315629,2.775,4.273,,,,configs/baseline.yaml,
->>>>>>> fdb1a2f (Baseline v1 results)
+2026-11-28,baseline_v1,team,baseline,keras,val,0.908889,0.993968,0.909651,2315629,9.788,,,,,,configs/baseline.yaml,
+2026-11-28,baseline_v1,team,baseline,keras,test,0.910952,0.993492,0.911724,2315629,9.788,,,,,,configs/baseline.yaml,
+2026-11-28,baseline_v1,team,baseline,fp32,test,0.910952,0.993492,0.911724,2315629,9.101,,5.738,,,,configs/baseline.yaml,
+2026-11-28,baseline_v1,team,baseline,int8,test,0.902222,0.984603,0.903107,2315629,2.775,,4.273,,,,configs/baseline.yaml,
