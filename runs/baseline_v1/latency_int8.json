@@ -1,0 +1,12 @@
+{
+  "model": "C:\\Users\\yalpk\\LabCourse\\LabCourseCV\\runs\\baseline_v1\\model_int8.tflite",
+  "median_ms": 4.273,
+  "mean_ms": 4.36,
+  "p90_ms": 4.598,
+  "min_ms": 4.132,
+  "threads": 1,
+  "runs": 200,
+  "machine": "Alp-Desktop",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "system": "Windows 11"
+}

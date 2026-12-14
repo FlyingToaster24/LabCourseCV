@@ -1,0 +1,31 @@
+exp_id: baseline_v1
+owner: team
+method: baseline
+notes: Fixed baseline recipe from the project plan
+seed: 42
+data:
+  img_size: 224
+  batch_size: 64
+  augment: none
+  mix: none
+  mix_alpha: 0.2
+  cache: true
+  limit_train: null
+  limit_val: null
+model:
+  arch: mobilenet_v2
+  alpha: 1.0
+  weights: imagenet
+  dropout: 0.2
+train:
+  head_epochs: 5
+  head_lr: 0.001
+  epochs: 15
+  lr: 0.0001
+  optimizer: adam
+  weight_decay: 0.0
+  schedule: constant
+  warmup_epochs: 0
+  label_smoothing: 0.0
+  unfreeze: all
+  early_stopping_patience: 3

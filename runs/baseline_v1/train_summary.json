@@ -1,0 +1,15 @@
+{
+  "exp_id": "baseline_v1",
+  "owner": "team",
+  "method": "baseline",
+  "config": "configs/baseline.yaml",
+  "best_epoch": 12,
+  "best_val_loss": 0.33058592677116394,
+  "best_val_accuracy": 0.9088888764381409,
+  "best_val_top5": 0.9939682483673096,
+  "epochs_run": 15,
+  "train_minutes": 80.6,
+  "params": 2315629,
+  "gpu": [],
+  "tensorflow": "2.21.0"
+}

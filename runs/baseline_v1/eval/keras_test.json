@@ -1,0 +1,13 @@
+{
+  "exp_id": "baseline_v1",
+  "variant": "keras",
+  "split": "test",
+  "n": 6300,
+  "top1": 0.910952380952381,
+  "top5": 0.9934920634920635,
+  "macro_f1": 0.9117236867310587,
+  "params": 2315629,
+  "size_mb": 9.788,
+  "latency_pc_ms": null,
+  "latency": null
+}

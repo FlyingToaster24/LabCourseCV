@@ -1,0 +1,24 @@
+{
+  "exp_id": "baseline_v1",
+  "variant": "int8",
+  "split": "test",
+  "n": 6300,
+  "top1": 0.9022222222222223,
+  "top5": 0.9846031746031746,
+  "macro_f1": 0.9031070965732072,
+  "params": 2315629,
+  "size_mb": 2.775,
+  "latency_pc_ms": 4.273,
+  "latency": {
+    "model": "C:\\Users\\yalpk\\LabCourse\\LabCourseCV\\runs\\baseline_v1\\model_int8.tflite",
+    "median_ms": 4.273,
+    "mean_ms": 4.36,
+    "p90_ms": 4.598,
+    "min_ms": 4.132,
+    "threads": 1,
+    "runs": 200,
+    "machine": "Alp-Desktop",
+    "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+    "system": "Windows 11"
+  }
+}
