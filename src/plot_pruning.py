@@ -54,7 +54,7 @@ def series(points, policy, variant, key):
 
 def plot(points: list[dict], out: Path, split: str) -> Path:
     panels = [("top1", "Top-1 accuracy"), ("size_gzip_mb", "Model file, gzipped (MB)"),
-              ("latency_pc_ms", "Latency, PC, 1 thread (ms)")]
+              ("latency_pc_ms", "Latency, CPU, 1 thread (ms)")]
     used = [pol for pol in POLICIES if any(p["policy"] == pol and p["sparsity"] for p in points)]
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))
     for ax, (key, title) in zip(axes, panels):

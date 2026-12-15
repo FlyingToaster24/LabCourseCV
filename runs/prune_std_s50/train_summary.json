@@ -1,0 +1,21 @@
+{
+  "exp_id": "prune_std_s50",
+  "owner": "kevin",
+  "method": "pruning",
+  "config": "configs/prune.yaml --set prune.policy=standard --set prune.sparsity=0.5 --set exp_id=prune_std_s50 --set prune.base_run=baseline_v1",
+  "base_run": "baseline_v1",
+  "policy": "standard",
+  "target_sparsity": 0.5,
+  "pruned_layers": 36,
+  "pruned_weights_share": 0.9428,
+  "kernel_sparsity": 0.5,
+  "nonzero_params": 1224061,
+  "best_epoch": 5,
+  "best_val_loss": 0.28156793117523193,
+  "best_val_accuracy": 0.9188888669013977,
+  "best_val_top5": 0.9958730340003967,
+  "epochs_run": 8,
+  "train_minutes": 17.8,
+  "params": 2315629,
+  "tensorflow": "2.21.0"
+}

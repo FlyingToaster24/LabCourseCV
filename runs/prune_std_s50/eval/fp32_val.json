@@ -1,0 +1,14 @@
+{
+  "exp_id": "prune_std_s50",
+  "variant": "fp32",
+  "split": "val",
+  "n": 6300,
+  "top1": 0.9188888888888889,
+  "top5": 0.9958730158730159,
+  "macro_f1": 0.9190591449809506,
+  "params": 2315629,
+  "size_mb": 9.094,
+  "size_gzip_mb": 5.179,
+  "latency_pc_ms": null,
+  "latency": null
+}

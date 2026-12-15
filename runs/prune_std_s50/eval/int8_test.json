@@ -1,0 +1,14 @@
+{
+  "exp_id": "prune_std_s50",
+  "variant": "int8",
+  "split": "test",
+  "n": 6300,
+  "top1": 0.9126984126984127,
+  "top5": 0.9874603174603175,
+  "macro_f1": 0.9131867345726244,
+  "params": 2315629,
+  "size_mb": 2.767,
+  "size_gzip_mb": 1.696,
+  "latency_pc_ms": null,
+  "latency": null
+}
