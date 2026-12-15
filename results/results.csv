@@ -3,3 +3,7 @@ date,exp_id,owner,method,variant,split,top1,top5,macro_f1,params,size_mb,size_gz
 2026-11-28,baseline_v1,team,baseline,keras,test,0.910952,0.993492,0.911724,2315629,9.788,8.668,,,,,configs/baseline.yaml,
 2026-11-28,baseline_v1,team,baseline,fp32,test,0.910952,0.993492,0.911724,2315629,9.101,8.457,5.738,,,,configs/baseline.yaml,
 2026-11-28,baseline_v1,team,baseline,int8,test,0.902222,0.984603,0.903107,2315629,2.775,2.266,4.273,,,,configs/baseline.yaml,
+2026-12-13,hasan_m2_full_cosine_batch32_20epochs,Hasan,hparam,keras,val,0.934444,0.997143,0.9344,2315629,9.788,8.642,,,,,runs/hasan_m2_full_cosine_batch32_20epochs/config.yaml,M2: Adam + cosine | batch 32 | 20 epochs | checkpoint epoch 18 | val loss 0.281584 | 5887/6300 correct
+2026-12-13,hasan_m2_full_cosine,Hasan,hparam,keras,val,0.93381,0.996825,0.93379,2315629,9.788,8.643,,,,,runs/hasan_m2_full_cosine/config.yaml,M2: Adam + cosine | batch 64 | 20 epochs | checkpoint epoch 18 | val loss 0.28852 | 5883/6300 correct
+2026-12-13,hasan_m2_full_cosine_batch32,Hasan,hparam,keras,val,0.894603,0.99254,0.8949,2315629,9.788,8.643,,,,,runs/hasan_m2_full_cosine_batch32/config.yaml,"M2: Adam + cosine, early stopping | batch 32 | 13 epochs | checkpoint epoch 10 | val loss 0.341704 | 5636/6300 correct"
+2026-12-13,hasan_lr3e4_v1,Hasan,hparam,keras,val,0.885079,0.990794,0.883447,2315629,9.788,8.641,,,,,runs/hasan_lr3e4_v1/config.yaml,"M2: Adam, constant fine-tuning LR 0.0003 | batch 64 | 13 epochs | checkpoint epoch 10 | val loss 0.390785 | 5576/6300 correct"

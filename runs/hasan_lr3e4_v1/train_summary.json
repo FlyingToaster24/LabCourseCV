@@ -1,0 +1,15 @@
+{
+  "exp_id": "hasan_lr3e4_v1",
+  "owner": "Hasan",
+  "method": "hparam",
+  "config": "runs/hasan_lr3e4_v1/config.yaml",
+  "best_epoch": 10,
+  "best_val_loss": 0.39078497886657715,
+  "best_val_accuracy": 0.8850793838500977,
+  "best_val_top5": 0.9907936453819275,
+  "epochs_run": 13,
+  "train_minutes": 80.8,
+  "params": 2315629,
+  "gpu": [],
+  "tensorflow": "2.21.0"
+}

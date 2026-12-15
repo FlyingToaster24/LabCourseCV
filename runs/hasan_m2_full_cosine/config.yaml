@@ -1,0 +1,39 @@
+exp_id: hasan_m2_full_cosine
+owner: Hasan
+method: hparam
+notes: 'M2: cosine'
+seed: 42
+data:
+  img_size: 224
+  batch_size: 64
+  augment: none
+  mix: none
+  mix_alpha: 0.2
+  cache: true
+  limit_train: null
+  limit_val: null
+model:
+  arch: mobilenet_v2
+  alpha: 1.0
+  weights: imagenet
+  dropout: 0.2
+train:
+  head_epochs: 5
+  head_lr: 0.001
+  epochs: 15
+  lr: 0.0001
+  optimizer: adam
+  weight_decay: 0.0
+  schedule: cosine
+  warmup_epochs: 1
+  label_smoothing: 0.0
+  unfreeze: all
+  early_stopping_patience: 3
+prune:
+  base_run: baseline_v1
+  sparsity: 0.0
+  policy: standard
+  epochs: 8
+  ramp: 0.6
+  frequency: 100
+  lr: 5.0e-05

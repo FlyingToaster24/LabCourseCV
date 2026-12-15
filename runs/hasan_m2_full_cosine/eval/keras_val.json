@@ -1,0 +1,14 @@
+{
+  "exp_id": "hasan_m2_full_cosine",
+  "variant": "keras",
+  "split": "val",
+  "n": 6300,
+  "top1": 0.9338095238095238,
+  "top5": 0.9968253968253968,
+  "macro_f1": 0.9337900993447401,
+  "params": 2315629,
+  "size_mb": 9.788,
+  "size_gzip_mb": 8.643,
+  "latency_pc_ms": null,
+  "latency": null
+}
