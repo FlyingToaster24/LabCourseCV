@@ -32,6 +32,7 @@ import tf_keras as keras
 import yaml
 
 from src.data import make_dataset
+from src.models import load_model
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VARIANTS = ("fp32", "fp16", "dynamic", "int8")
@@ -76,7 +77,7 @@ def main() -> None:
 
     run_dir = REPO_ROOT / "runs" / args.exp_id
     cfg = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
-    model = keras.models.load_model(run_dir / "model.keras", compile=False)
+    model = load_model(run_dir / "model.keras")
     img_size = cfg["data"]["img_size"]
     prune = cfg.get("prune") or {}
     sparse = prune.get("sparsity", 0) > 0 and prune.get("policy") == "xnnpack"

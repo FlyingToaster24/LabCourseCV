@@ -2,6 +2,12 @@
 
 from __future__ import annotations
 
+import os
+import re
+import tempfile
+import zipfile
+from pathlib import Path
+
 import tf_keras as keras
 
 
@@ -40,3 +46,48 @@ def set_backbone_trainable(backbone: keras.Model, unfreeze) -> None:
         n = int(unfreeze)
         for layer in backbone.layers[:-n] if n > 0 else backbone.layers:
             layer.trainable = False
+
+
+def load_model(path, compile: bool = False) -> keras.Model:
+    """keras.models.load_model that also opens .keras files saved on another operating system.
+
+    tf_keras names the groups in model.weights.h5 with the OS path separator, so a model saved
+    on Windows has keys like 'layers\\dense/vars/0' and fails to load on Linux/macOS
+    ("Layer 'Conv1' expected 1 variables, but received 0"), and the other way round. If the
+    normal load fails, the weight keys are rewritten for this OS in a temporary copy; the
+    weights themselves are not changed.
+    """
+    path = Path(path)
+    try:
+        return keras.models.load_model(path, compile=compile)
+    except ValueError as err:
+        if "variables" not in str(err):
+            raise
+    import h5py
+
+    with tempfile.TemporaryDirectory() as tmp:
+        with zipfile.ZipFile(path) as z:
+            z.extractall(tmp)
+        src, dst = Path(tmp, "model.weights.h5"), Path(tmp, "fixed.h5")
+        with h5py.File(src, "r") as fi, h5py.File(dst, "w") as fo:
+            for k, v in fi.attrs.items():
+                fo.attrs[k] = v
+            def copy(name, obj):  # every layer has a 'vars' group, also when it holds no weights
+                head, sep, tail = name.rpartition("vars")
+                if not sep or (head and not head.endswith("/")) or (tail and not tail.startswith("/")):
+                    return
+                inner = [p for p in re.split(r"[\\/]", head) if p]
+                target = os.sep.join(inner) + "/vars" + tail if inner else "vars" + tail
+                if isinstance(obj, h5py.Dataset):
+                    fo.create_dataset(target, data=obj[()])
+                else:
+                    fo.require_group(target)
+
+            fi.visititems(copy)
+        dst.replace(src)
+        fixed = Path(tmp, "model.keras")
+        with zipfile.ZipFile(fixed, "w", zipfile.ZIP_STORED) as z:
+            for f in ("metadata.json", "config.json", "model.weights.h5"):
+                z.write(Path(tmp, f), f)
+        print(f"Note: {path} was saved on another OS; loaded it with the weight keys rewritten for this one.")
+        return keras.models.load_model(fixed, compile=compile)

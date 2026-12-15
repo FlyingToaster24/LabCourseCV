@@ -65,8 +65,8 @@ def gzipped_size_mb(path: Path) -> float:
 def predict(run_dir: Path, variant: str, ds):
     labels, probs = [], []
     if variant == "keras":
-        import tf_keras as keras
-        model = keras.models.load_model(run_dir / "model.keras", compile=False)
+        from src.models import load_model
+        model = load_model(run_dir / "model.keras")
         for x, y in ds:
             probs.append(model(x, training=False).numpy())
             labels.append(y.numpy())

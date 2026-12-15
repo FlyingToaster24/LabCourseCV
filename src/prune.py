@@ -52,6 +52,7 @@ import yaml
 from src.augment import build_augmenter, build_mixer
 from src.config import load_config, save_config
 from src.data import load_class_names, load_split, make_dataset
+from src.models import load_model
 from src.train import HistoryLogger
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -217,7 +218,7 @@ def main() -> None:
     n_train = d["limit_train"] or len(load_split("train")[0])
     steps_per_epoch = math.ceil(n_train / d["batch_size"])
 
-    base = keras.models.load_model(base_dir / "model.keras", compile=False)
+    base = load_model(base_dir / "model.keras")
     flat = flatten_mobilenet_v2(base, cfg, symmetric_padding=p["policy"] == "xnnpack")
     pruned = apply_pruning(flat, p, steps_per_epoch)
     pruned_layers = [l.layer.name for l in pruned.layers if type(l).__name__ == "PruneLowMagnitude"]  # wrapper class is not public

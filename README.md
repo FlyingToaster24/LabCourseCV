@@ -78,6 +78,18 @@ python scripts/prune_sweep.py --policy xnnpack             # only 1x1 convs, spa
 python -m src.prune configs/prune.yaml --set prune.sparsity=0.7 --set exp_id=prune_std_s70   # one run
 ```
 
+Split between Colab and the PC pool (latency only counts from the PC pool):
+
+1. Colab, accuracy: `notebooks/prune_sweep_colab.ipynb` (runs both policies with `--no-latency`, backs every run up
+   to Google Drive, resumes after a disconnect).
+2. PC pool, latency: copy the `runs/prune_*` folders from Drive into `runs/`, then
+   `python scripts/prune_sweep.py --latency-only` and `python scripts/prune_sweep.py --latency-only --policy xnnpack`.
+   This re-evaluates the existing TFLite files with latency and redraws `figures/pruning/`.
+
+Models saved on Windows (e.g. `runs/baseline_v1/model.keras`) store their weight keys with backslashes and do
+not open with plain `keras.models.load_model` on Linux or macOS. Load them with `src.models.load_model`, which
+all scripts use.
+
 Each run is a normal run folder (`runs/prune_std_s70/`), so `src.evaluate`, `src.export_tflite` and
 `src.plots` work on it as usual. `python -m src.plot_pruning` draws accuracy, gzipped size and latency
 against sparsity from `results/results.csv` into `figures/pruning/`.
