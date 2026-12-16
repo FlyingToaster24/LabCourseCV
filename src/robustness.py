@@ -201,17 +201,52 @@ class Model:
         return np.concatenate(out).argmax(axis=1)
 
 
+# ---------------------------------------------------------------- example figure
+
+def save_examples(data_root: str, rel_path: str, out: Path) -> Path:
+    """One tile under every corruption and severity (poster / video figure)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    img = load_rgb(str(Path(data_root) / rel_path))
+    fig, axes = plt.subplots(3, len(CORRUPTIONS) + 1, figsize=(2 * (len(CORRUPTIONS) + 1), 6.4))
+    for row in range(3):
+        axes[row, 0].imshow(img)
+        axes[row, 0].set_ylabel(f"severity {row + 1}", fontsize=9)
+        for col, (name, fn) in enumerate(CORRUPTIONS.items(), start=1):
+            axes[row, col].imshow(fn(img, SEVERITIES[name][row], np.random.default_rng(SEED)))
+            if row == 0:
+                axes[row, col].set_title(name.replace("_", " "), fontsize=9)
+    axes[0, 0].set_title("clean", fontsize=9)
+    for ax in axes.ravel():
+        ax.set_xticks([]); ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+    fig.tight_layout()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("models", nargs="+", help="<exp_id>:<variant>, e.g. baseline_v1:int8")
+    ap.add_argument("models", nargs="*", help="<exp_id>:<variant>, e.g. baseline_v1:int8")
+    ap.add_argument("--examples", metavar="REL_PATH", default=None,
+                    help="only draw figures/comparison/corruption_examples.png for this tile, e.g. harbor/harbor_011.jpg")
     ap.add_argument("--corruptions", nargs="+", default=list(CORRUPTIONS), choices=list(CORRUPTIONS))
     ap.add_argument("--ucmerced", default=None, help="folder with the 21 UC Merced class folders")
     ap.add_argument("--data-root", default=DEFAULT_DATA_ROOT)
     ap.add_argument("--no-log", action="store_true", help="do not append to results/results.csv")
     ap.add_argument("--notes", default="")
     args = ap.parse_args()
+    if args.examples:
+        print("Wrote", save_examples(args.data_root, args.examples, REPO_ROOT / "figures" / "comparison" / "corruption_examples.png"))
+        return
+    if not args.models:
+        ap.error("give at least one model")
 
     models = [Model(s) for s in args.models]
     sizes = {m.img_size for m in models}

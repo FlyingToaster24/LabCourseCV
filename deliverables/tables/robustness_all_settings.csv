@@ -1,0 +1,111 @@
+model,test,severity,param,top1,drop_pp
+baseline_v1_fp32,clean,0,null,0.9156,0.00
+baseline_v1_fp32,gaussian_noise,1,8,0.8769,3.87
+baseline_v1_fp32,gaussian_noise,2,16,0.7618,15.38
+baseline_v1_fp32,gaussian_noise,3,32,0.4604,45.51
+baseline_v1_fp32,motion_blur,1,5,0.8369,7.87
+baseline_v1_fp32,motion_blur,2,9,0.6276,28.80
+baseline_v1_fp32,motion_blur,3,15,0.3738,54.18
+baseline_v1_fp32,defocus_blur,1,1.5,0.8924,2.31
+baseline_v1_fp32,defocus_blur,2,3.0,0.7769,13.87
+baseline_v1_fp32,defocus_blur,3,5.0,0.5671,34.84
+baseline_v1_fp32,jpeg,1,50,0.8942,2.13
+baseline_v1_fp32,jpeg,2,30,0.9009,1.47
+baseline_v1_fp32,jpeg,3,10,0.6298,28.58
+baseline_v1_fp32,low_light,1,"[0.8, -25]",0.9089,0.67
+baseline_v1_fp32,low_light,2,"[0.6, -50]",0.8467,6.89
+baseline_v1_fp32,low_light,3,"[0.4, -75]",0.6089,30.67
+baseline_v1_fp32,haze,1,0.2,0.8973,1.82
+baseline_v1_fp32,haze,2,0.4,0.8267,8.89
+baseline_v1_fp32,haze,3,0.6,0.6116,30.40
+baseline_v1_fp32,downsample,1,2,0.8787,3.69
+baseline_v1_fp32,downsample,2,3,0.7787,13.69
+baseline_v1_fp32,downsample,3,4,0.6880,22.76
+baseline_v1_int8,clean,0,null,0.9067,0.00
+baseline_v1_int8,gaussian_noise,1,8,0.8778,2.89
+baseline_v1_int8,gaussian_noise,2,16,0.7631,14.36
+baseline_v1_int8,gaussian_noise,3,32,0.4684,43.82
+baseline_v1_int8,motion_blur,1,5,0.8102,9.64
+baseline_v1_int8,motion_blur,2,9,0.5822,32.44
+baseline_v1_int8,motion_blur,3,15,0.3209,58.58
+baseline_v1_int8,defocus_blur,1,1.5,0.8804,2.62
+baseline_v1_int8,defocus_blur,2,3.0,0.7382,16.84
+baseline_v1_int8,defocus_blur,3,5.0,0.4969,40.98
+baseline_v1_int8,jpeg,1,50,0.8893,1.73
+baseline_v1_int8,jpeg,2,30,0.8809,2.58
+baseline_v1_int8,jpeg,3,10,0.5947,31.20
+baseline_v1_int8,low_light,1,"[0.8, -25]",0.8982,0.84
+baseline_v1_int8,low_light,2,"[0.6, -50]",0.8244,8.22
+baseline_v1_int8,low_light,3,"[0.4, -75]",0.5653,34.13
+baseline_v1_int8,haze,1,0.2,0.8796,2.71
+baseline_v1_int8,haze,2,0.4,0.7693,13.73
+baseline_v1_int8,haze,3,0.6,0.5364,37.02
+baseline_v1_int8,downsample,1,2,0.8627,4.40
+baseline_v1_int8,downsample,2,3,0.7551,15.16
+baseline_v1_int8,downsample,3,4,0.6502,25.64
+hasan_m2_full_cosine_batch32_20epochs_fp32,clean,0,null,0.9431,0.00
+hasan_m2_full_cosine_batch32_20epochs_fp32,gaussian_noise,1,8,0.9213,2.18
+hasan_m2_full_cosine_batch32_20epochs_fp32,gaussian_noise,2,16,0.8156,12.76
+hasan_m2_full_cosine_batch32_20epochs_fp32,gaussian_noise,3,32,0.4813,46.18
+hasan_m2_full_cosine_batch32_20epochs_fp32,motion_blur,1,5,0.8636,7.96
+hasan_m2_full_cosine_batch32_20epochs_fp32,motion_blur,2,9,0.6311,31.20
+hasan_m2_full_cosine_batch32_20epochs_fp32,motion_blur,3,15,0.3324,61.07
+hasan_m2_full_cosine_batch32_20epochs_fp32,defocus_blur,1,1.5,0.9164,2.67
+hasan_m2_full_cosine_batch32_20epochs_fp32,defocus_blur,2,3.0,0.7689,17.42
+hasan_m2_full_cosine_batch32_20epochs_fp32,defocus_blur,3,5.0,0.4431,50.00
+hasan_m2_full_cosine_batch32_20epochs_fp32,jpeg,1,50,0.9329,1.02
+hasan_m2_full_cosine_batch32_20epochs_fp32,jpeg,2,30,0.9302,1.29
+hasan_m2_full_cosine_batch32_20epochs_fp32,jpeg,3,10,0.6818,26.13
+hasan_m2_full_cosine_batch32_20epochs_fp32,low_light,1,"[0.8, -25]",0.9364,0.67
+hasan_m2_full_cosine_batch32_20epochs_fp32,low_light,2,"[0.6, -50]",0.8729,7.02
+hasan_m2_full_cosine_batch32_20epochs_fp32,low_light,3,"[0.4, -75]",0.6116,33.16
+hasan_m2_full_cosine_batch32_20epochs_fp32,haze,1,0.2,0.9329,1.02
+hasan_m2_full_cosine_batch32_20epochs_fp32,haze,2,0.4,0.8569,8.62
+hasan_m2_full_cosine_batch32_20epochs_fp32,haze,3,0.6,0.6227,32.04
+hasan_m2_full_cosine_batch32_20epochs_fp32,downsample,1,2,0.9053,3.78
+hasan_m2_full_cosine_batch32_20epochs_fp32,downsample,2,3,0.8058,13.73
+hasan_m2_full_cosine_batch32_20epochs_fp32,downsample,3,4,0.6924,25.07
+hasan_m2_full_cosine_batch32_20epochs_int8,clean,0,null,0.9373,0.00
+hasan_m2_full_cosine_batch32_20epochs_int8,gaussian_noise,1,8,0.9151,2.22
+hasan_m2_full_cosine_batch32_20epochs_int8,gaussian_noise,2,16,0.8142,12.31
+hasan_m2_full_cosine_batch32_20epochs_int8,gaussian_noise,3,32,0.4804,45.69
+hasan_m2_full_cosine_batch32_20epochs_int8,motion_blur,1,5,0.8267,11.07
+hasan_m2_full_cosine_batch32_20epochs_int8,motion_blur,2,9,0.5453,39.20
+hasan_m2_full_cosine_batch32_20epochs_int8,motion_blur,3,15,0.2360,70.13
+hasan_m2_full_cosine_batch32_20epochs_int8,defocus_blur,1,1.5,0.9040,3.33
+hasan_m2_full_cosine_batch32_20epochs_int8,defocus_blur,2,3.0,0.6933,24.40
+hasan_m2_full_cosine_batch32_20epochs_int8,defocus_blur,3,5.0,0.3147,62.27
+hasan_m2_full_cosine_batch32_20epochs_int8,jpeg,1,50,0.9236,1.38
+hasan_m2_full_cosine_batch32_20epochs_int8,jpeg,2,30,0.9178,1.96
+hasan_m2_full_cosine_batch32_20epochs_int8,jpeg,3,10,0.6449,29.24
+hasan_m2_full_cosine_batch32_20epochs_int8,low_light,1,"[0.8, -25]",0.9244,1.29
+hasan_m2_full_cosine_batch32_20epochs_int8,low_light,2,"[0.6, -50]",0.8547,8.27
+hasan_m2_full_cosine_batch32_20epochs_int8,low_light,3,"[0.4, -75]",0.5693,36.80
+hasan_m2_full_cosine_batch32_20epochs_int8,haze,1,0.2,0.9182,1.91
+hasan_m2_full_cosine_batch32_20epochs_int8,haze,2,0.4,0.8236,11.38
+hasan_m2_full_cosine_batch32_20epochs_int8,haze,3,0.6,0.5813,35.60
+hasan_m2_full_cosine_batch32_20epochs_int8,downsample,1,2,0.8880,4.93
+hasan_m2_full_cosine_batch32_20epochs_int8,downsample,2,3,0.7547,18.27
+hasan_m2_full_cosine_batch32_20epochs_int8,downsample,3,4,0.5876,34.98
+prune_std_s50_int8,clean,0,null,0.9236,0.00
+prune_std_s50_int8,gaussian_noise,1,8,0.8956,2.80
+prune_std_s50_int8,gaussian_noise,2,16,0.7818,14.18
+prune_std_s50_int8,gaussian_noise,3,32,0.4253,49.82
+prune_std_s50_int8,motion_blur,1,5,0.7911,13.24
+prune_std_s50_int8,motion_blur,2,9,0.4551,46.84
+prune_std_s50_int8,motion_blur,3,15,0.1529,77.07
+prune_std_s50_int8,defocus_blur,1,1.5,0.8733,5.02
+prune_std_s50_int8,defocus_blur,2,3.0,0.6213,30.22
+prune_std_s50_int8,defocus_blur,3,5.0,0.2116,71.20
+prune_std_s50_int8,jpeg,1,50,0.8987,2.49
+prune_std_s50_int8,jpeg,2,30,0.8960,2.76
+prune_std_s50_int8,jpeg,3,10,0.6307,29.29
+prune_std_s50_int8,low_light,1,"[0.8, -25]",0.9076,1.60
+prune_std_s50_int8,low_light,2,"[0.6, -50]",0.8284,9.51
+prune_std_s50_int8,low_light,3,"[0.4, -75]",0.5338,38.98
+prune_std_s50_int8,haze,1,0.2,0.9027,2.09
+prune_std_s50_int8,haze,2,0.4,0.8222,10.13
+prune_std_s50_int8,haze,3,0.6,0.5404,38.31
+prune_std_s50_int8,downsample,1,2,0.8529,7.07
+prune_std_s50_int8,downsample,2,3,0.6889,23.47
+prune_std_s50_int8,downsample,3,4,0.4840,43.96
