@@ -1,0 +1,14 @@
+{
+  "exp_id": "hasan_lr3e4_v1",
+  "variant": "keras",
+  "split": "val",
+  "n": 6300,
+  "top1": 0.8850793650793651,
+  "top5": 0.9907936507936508,
+  "macro_f1": 0.8834469350797453,
+  "params": 2315629,
+  "size_mb": 9.788,
+  "size_gzip_mb": 8.641,
+  "latency_pc_ms": null,
+  "latency": null
+}

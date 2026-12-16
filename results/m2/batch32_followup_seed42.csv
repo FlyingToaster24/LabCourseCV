@@ -1,0 +1,4 @@
+setting,exp_id,seed,images,top1,change_pp,net_correct_change,top5,macro_f1,best_epoch
+"Adam + cosine, batch 32",hasan_m2_combo_batch32,42,1024,0.7822265625,0.0,0,0.966796875,0.7778288028752107,4
+Add label smoothing 0.1,hasan_m2_batch32_followup_smoothing_seed42,42,1024,0.783203125,0.09765625,1,0.955078125,0.7775741299285767,4
+Fine-tune last 40 backbone layers,hasan_m2_batch32_followup_last40_seed42,42,1024,0.7646484375,-1.7578125,-18,0.955078125,0.7580578273733019,4

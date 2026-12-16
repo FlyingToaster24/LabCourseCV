@@ -1,0 +1,3 @@
+exp_id,batch_size,validation_images,correct,top1,top5,macro_f1,checkpoint_epoch,epochs_run,top1_change_pp,net_correct_change
+hasan_m2_full_cosine,64,6300,5883,0.9338095238095238,0.9968253968253968,0.9337900993447401,18,20,0.0,0
+hasan_m2_full_cosine_batch32,32,6300,5636,0.8946031746031746,0.9925396825396825,0.8948999614414858,10,13,-3.9206349206349134,-247
