@@ -60,6 +60,12 @@ DEFAULTS: dict[str, Any] = {
         "frequency": 100,        # steps between pruning updates
         "lr": 5.0e-5,
     },
+    "qat": {                     # only used by src/qat.py (method M3, quantization-aware training)
+        "base_run": "baseline_v1",
+        "epochs": 3,             # fine-tuning epochs with fake quantization
+        "lr": 1.0e-5,
+        "preserve_sparsity": False,  # True for a pruned base run: keeps its zeros (TF-MOT PQAT)
+    },
 }
 
 

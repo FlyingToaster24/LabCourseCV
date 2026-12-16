@@ -1,0 +1,19 @@
+# M1 data augmentation: baseline recipe (configs/baseline.yaml) + data.augment=geometric, nothing else changed,
+# so the difference to baseline_v1 is the augmentation alone. Presets: src/augment.py
+exp_id: m1_geometric
+owner: denis
+method: augmentation
+notes: Baseline recipe + geometric augmentation
+seed: 42
+
+data:
+  batch_size: 64
+  augment: geometric
+  mix: none
+
+train:
+  head_epochs: 5
+  epochs: 15
+  lr: 1.0e-4
+  schedule: constant
+  early_stopping_patience: 3

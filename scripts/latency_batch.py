@@ -39,6 +39,9 @@ def main() -> None:
     ap.add_argument("--split", default=None, help="accuracy row to copy (default: test if it exists, else val)")
     ap.add_argument("--machine", default=platform.node(), help="written to the notes of every row")
     ap.add_argument("--no-log", action="store_true", help="only print and write the JSON")
+    ap.add_argument("--repeats", type=int, default=1,
+                    help="rounds over all models (interleaved); the logged value is the median of the round "
+                         "medians. Use 5 or more on shared or noisy machines (cloud VMs, laptops on battery)")
     args = ap.parse_args()
 
     runs = args.exp_ids or sorted(p.name for p in (REPO_ROOT / "runs").iterdir()
@@ -47,13 +50,25 @@ def main() -> None:
         rows = list(csv.DictReader(f))
     newest = {(r["exp_id"], r["variant"], r["split"]): r for r in rows}  # file order = time order
 
+    import statistics
+    models = [(e, v) for e in runs for v in args.variants if (REPO_ROOT / "runs" / e / f"model_{v}.tflite").exists()]
+    rounds = {m: [] for m in models}
+    for i in range(args.repeats):  # interleaved, so a slow phase of the machine hits every model alike
+        for exp_id, v in models:
+            rounds[(exp_id, v)].append(benchmark(REPO_ROOT / "runs" / exp_id / f"model_{v}.tflite"))
+        if args.repeats > 1:
+            print(f"round {i + 1}/{args.repeats} done")
+
     details = []
     for exp_id in runs:
         for v in args.variants:
-            path = REPO_ROOT / "runs" / exp_id / f"model_{v}.tflite"
-            if not path.exists():
+            if (exp_id, v) not in rounds:
                 continue
-            res = benchmark(path)
+            path = REPO_ROOT / "runs" / exp_id / f"model_{v}.tflite"
+            res = dict(rounds[(exp_id, v)][-1])
+            medians = [r["median_ms"] for r in rounds[(exp_id, v)]]
+            res["median_ms"] = round(statistics.median(medians), 3)
+            res["round_medians_ms"] = medians
             res["model"] = f"runs/{exp_id}/{path.name}"
             details.append({"exp_id": exp_id, "variant": v, **res})
             splits = [args.split] if args.split else ["test", "val"]
@@ -65,7 +80,8 @@ def main() -> None:
                 row = {k: src[k] for k in ("exp_id", "owner", "method", "variant", "split", "top1", "top5",
                                            "macro_f1", "params", "size_mb", "size_gzip_mb", "config")}
                 row["latency_pc_ms"] = res["median_ms"]
-                row["notes"] = (f"latency only, measured on {args.machine} ({res['system']}, 1 thread); "
+                row["notes"] = (f"latency only, measured on {args.machine} ({res['system']}, 1 thread"
+                                + (f", median of {args.repeats} interleaved rounds" if args.repeats > 1 else "") + "); "
                                 f"accuracy copied from the {src['date']} row")
                 append_row(row)
                 logged.append(split)

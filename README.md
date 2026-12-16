@@ -94,6 +94,27 @@ Each run is a normal run folder (`runs/prune_std_s70/`), so `src.evaluate`, `src
 `src.plots` work on it as usual. `python -m src.plot_pruning` draws accuracy, gzipped size and latency
 against sparsity from `results/results.csv` into `figures/pruning/`.
 
+## Quantization-aware training, robustness, comparison (added 16 Dec)
+
+```
+python -m src.qat configs/qat.yaml                         # M3: QAT of baseline_v1 -> runs/qat_baseline_v1/model_int8.tflite
+python -m src.qat configs/qat.yaml --set qat.base_run=prune_final_s50 --set qat.preserve_sparsity=true --set exp_id=qat_prune_final_s50
+python -m src.robustness baseline_v1:int8 hasan_m2_full_cosine_batch32_20epochs:int8   # 7 corruptions x 3 severities
+python -m src.robustness final_v1:int8 --ucmerced D:\data\UCMerced_LandUse\Images     # + real domain shift (19 classes)
+python scripts/latency_batch.py --machine "<name>"           # all TFLite files, one machine, one session
+python -m src.plot_compare --machine "<name>"                # comparison table + poster figures in figures/comparison/
+python -m src.failure_cases <exp_id> --variant int8 --name "Final model"   # misclassified test tiles
+```
+
+- `src/qat.py` starts from calibrated activation ranges (300 training images), not TF-MOT's default [-6, 6];
+  without that the QAT model starts near chance and a few epochs do not recover it.
+- `src/robustness.py` uses a fixed 2,250-tile test subset (50 per class, `data/splits/test_robustness_subset.csv`),
+  so every model sees identical corrupted images. Results: `results/robustness/<exp_id>_<variant>.csv` plus one
+  `split=robustness` row per model in `results.csv`.
+- Remaining GPU work (M1 sweep, combined final model, pruning it, QAT) is one notebook:
+  `notebooks/final_pipeline_colab.ipynb`. New configs: `configs/m1_*.yaml`, `configs/m2_best.yaml`,
+  `configs/final_v1.yaml`, `configs/qat.yaml`.
+
 ## Conventions
 
 - Use `import tf_keras as keras`, not `tf.keras`. TF-MOT pruning and quantization-aware training only work with

@@ -1,0 +1,32 @@
+# Combined final model (plan, Step 3): best M2 recipe (configs/m2_best.yaml) + best M1 augmentation.
+# data.augment / data.mix below are a placeholder until the M1 sweep is done; the Colab notebook
+# (notebooks/final_pipeline_colab.ipynb) sets them to the best M1 variant with --set.
+exp_id: final_v1
+owner: hasan
+method: combined
+notes: M2 best recipe + best M1 augmentation
+seed: 42
+
+data:
+  img_size: 224
+  batch_size: 32
+  augment: geo_photo
+  mix: none
+
+model:
+  arch: mobilenet_v2
+  alpha: 1.0
+  weights: imagenet
+  dropout: 0.2
+
+train:
+  head_epochs: 5
+  head_lr: 1.0e-3
+  epochs: 15
+  lr: 1.0e-4
+  optimizer: adam
+  schedule: cosine
+  warmup_epochs: 1
+  label_smoothing: 0.0
+  unfreeze: all
+  early_stopping_patience: 20

@@ -1,0 +1,12 @@
+# M3 quantization-aware training: fine-tunes a trained run with fake quantization, writes a full-INT8 TFLite file.
+# Data and model settings are taken from the base run.  python -m src.qat configs/qat.yaml
+exp_id: qat_baseline_v1
+owner: alp
+method: quantization
+notes: Quantization-aware training of baseline_v1 (3 epochs, lr 1e-5)
+
+qat:
+  base_run: baseline_v1
+  epochs: 3
+  lr: 1.0e-5
+  preserve_sparsity: false

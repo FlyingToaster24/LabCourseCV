@@ -1,0 +1,19 @@
+# M1 data augmentation, third variant: geometric + photometric + MixUp (alpha 0.2), baseline recipe otherwise.
+exp_id: m1_geo_photo_mixup
+owner: denis
+method: augmentation
+notes: Baseline recipe + geo_photo augmentation + MixUp 0.2
+seed: 42
+
+data:
+  batch_size: 64
+  augment: geo_photo
+  mix: mixup
+  mix_alpha: 0.2
+
+train:
+  head_epochs: 5
+  epochs: 15
+  lr: 1.0e-4
+  schedule: constant
+  early_stopping_patience: 3
