@@ -1,0 +1,35 @@
+# M2 best configuration (Hasan): selected on the validation set, see docs/poster/02_m2_hyperparameter_tuning.md.
+# Identical to runs/hasan_m2_full_cosine_batch32_20epochs/config.yaml; kept here so it can be re-run with
+#   python scripts/run_pipeline.py configs/m2_best.yaml
+# Differences from configs/baseline.yaml: cosine decay with 1 warm-up epoch, batch 32, and early stopping
+# switched off (patience 20 > 15 epochs), so phase B always runs the whole cosine schedule.
+
+exp_id: hasan_m2_full_cosine_batch32_20epochs
+owner: Hasan
+method: hparam
+notes: M2 full comparison, batch size 32 with no early stopping
+seed: 42
+
+data:
+  img_size: 224
+  batch_size: 32
+  augment: none
+  mix: none
+
+model:
+  arch: mobilenet_v2
+  alpha: 1.0
+  weights: imagenet
+  dropout: 0.2
+
+train:
+  head_epochs: 5
+  head_lr: 1.0e-3
+  epochs: 15
+  lr: 1.0e-4
+  optimizer: adam
+  schedule: cosine
+  warmup_epochs: 1
+  label_smoothing: 0.0
+  unfreeze: all
+  early_stopping_patience: 20
