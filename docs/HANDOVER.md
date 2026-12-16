@@ -1,4 +1,24 @@
-# Handover: project state on 15 Dec 2026 (from Kevin to Alp)
+# Handover: project state
+
+## Update 16 Dec 2026 (Alp)
+
+| Area | State |
+| --- | --- |
+| M2 (Hasan) | Merged into main. Test set: **93.70 %** (Keras/FP32), INT8 93.08 %. Review notes in `docs/poster/02_m2_hyperparameter_tuning.md` (AdamW was not really tested, SGD run failed, gain needs the full cosine schedule) |
+| M3 quantization | PTQ done for baseline and M2: FP32 / FP16 / dynamic / full INT8, test rows in results.csv. QAT code `src/qat.py` (checked end to end on a small subset), real runs in the Colab notebook |
+| Robustness suite | `src/robustness.py` done (7 corruptions x 3 severities, 2,250-tile subset, UC Merced mapping). Run for baseline FP32/INT8, M2 FP32/INT8, prune_std_s50 INT8 |
+| Latency | All TFLite files timed in one session on one machine (cloud VM, 7 interleaved rounds): rows marked "Claude cloud workspace" |
+| Comparison table + plots | `src/plot_compare.py` -> `figures/comparison/` (accuracy vs latency, quantization, robustness) |
+| Failure cases | `src/failure_cases.py`; M2 INT8 figure in `figures/hasan_m2_full_cosine_batch32_20epochs/` |
+| Poster text | `docs/poster/03_m3_quantization.md`, `04_robustness.md`, `05_comparison_and_failures.md` |
+| Still open (needs a GPU) | M1 sweep, combined final model, pruning it, QAT: all in `notebooks/final_pipeline_colab.ipynb`. Then re-run `scripts/latency_batch.py --repeats 7` and `src.plot_compare` |
+| Still open (needs Phase 4) | Deployment on the course hardware, on-device latency, demo; UC Merced run (dataset needed) |
+
+Everything for the poster and video is collected in `deliverables/` (see its README).
+
+---
+
+# Original handover: project state on 15 Dec 2026 (from Kevin to Alp)
 
 Kevin's parts (M4 pruning, evaluation/latency scripts, comparison figures, failure cases, video, number check)
 move to Alp. This file says what exists, what the numbers are, and what is still open. All numbers below are

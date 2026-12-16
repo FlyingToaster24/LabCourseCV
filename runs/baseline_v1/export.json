@@ -6,5 +6,13 @@
   "int8": {
     "file": "model_int8.tflite",
     "size_mb": 2.775
+  },
+  "fp16": {
+    "file": "model_fp16.tflite",
+    "size_mb": 4.597
+  },
+  "dynamic": {
+    "file": "model_dynamic.tflite",
+    "size_mb": 2.571
   }
 }
