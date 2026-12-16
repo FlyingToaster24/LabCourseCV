@@ -1,0 +1,15 @@
+{
+  "exp_id": "hasan_m2_full_cosine",
+  "owner": "Hasan",
+  "method": "hparam",
+  "config": "runs/hasan_m2_full_cosine/config.yaml",
+  "best_epoch": 18,
+  "best_val_loss": 0.28852030634880066,
+  "best_val_accuracy": 0.9338095188140869,
+  "best_val_top5": 0.9968253970146179,
+  "epochs_run": 20,
+  "train_minutes": 630.8,
+  "params": 2315629,
+  "gpu": [],
+  "tensorflow": "2.21.0"
+}

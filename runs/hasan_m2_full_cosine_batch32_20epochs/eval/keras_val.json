@@ -1,0 +1,14 @@
+{
+  "exp_id": "hasan_m2_full_cosine_batch32_20epochs",
+  "variant": "keras",
+  "split": "val",
+  "n": 6300,
+  "top1": 0.9344444444444444,
+  "top5": 0.9971428571428571,
+  "macro_f1": 0.9343997894897161,
+  "params": 2315629,
+  "size_mb": 9.788,
+  "size_gzip_mb": 8.642,
+  "latency_pc_ms": null,
+  "latency": null
+}
