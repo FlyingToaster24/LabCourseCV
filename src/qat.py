@@ -56,6 +56,19 @@ QUICK = ["data.limit_train=256", "data.limit_val=128", "data.batch_size=32", "qa
 NOT_QUANTIZED = (keras.layers.InputLayer, keras.layers.Rescaling)
 
 
+class _PrunePreserveScheme(tfmot.experimental.combine.Default8BitPrunePreserveQuantizeScheme):
+    """TF-MOT's sparsity-preserving scheme, except that it leaves the Rescaling input layer alone.
+
+    Its registry answers supports() = True for Rescaling and then fails in get_quantize_config(); the default
+    scheme answers False, so the input layer stays float in both schemes."""
+
+    def get_quantize_registry(self):
+        reg = super().get_quantize_registry()
+        supports = reg.supports
+        reg.supports = lambda layer: False if isinstance(layer, NOT_QUANTIZED) else supports(layer)
+        return reg
+
+
 def make_qat_model(flat: keras.Model, preserve_sparsity: bool) -> keras.Model:
     annotate = tfmot.quantization.keras.quantize_annotate_layer
 
@@ -66,8 +79,7 @@ def make_qat_model(flat: keras.Model, preserve_sparsity: bool) -> keras.Model:
     # `flat` here: the wrapped layers list their weights in a different order.)
     annotated = keras.models.clone_model(flat, clone_function=wrap)
     if preserve_sparsity:
-        scheme = tfmot.experimental.combine.Default8BitPrunePreserveQuantizeScheme()
-        return tfmot.quantization.keras.quantize_apply(annotated, scheme)
+        return tfmot.quantization.keras.quantize_apply(annotated, _PrunePreserveScheme())
     return tfmot.quantization.keras.quantize_apply(annotated)
 
 
@@ -93,8 +105,8 @@ def calibrate_ranges(qat: keras.Model, flat: keras.Model, img_size: int, n: int 
     hi = {nm: -np.inf for nm in names}
     logit_lo, logit_hi = np.inf, -np.inf
     kernel, bias = flat.get_layer("classifier").get_weights()
-    for i in range(0, len(images), 50):
-        outs = probe(images[i:i + 50], training=False)
+    for i in range(0, len(images), 8):  # 8 at a time: all layer outputs of 50 images need ~5 GB
+        outs = probe(images[i:i + 8], training=False)
         for nm, o in zip(names, outs[:-1]):
             lo[nm], hi[nm] = min(lo[nm], float(tf.reduce_min(o))), max(hi[nm], float(tf.reduce_max(o)))
         logits = outs[-1].numpy() @ kernel + bias
@@ -145,6 +157,8 @@ def main() -> None:
     limits = {k: cfg["data"][k] for k in ("limit_train", "limit_val", "batch_size")}
     cfg["data"], cfg["model"], cfg["train"] = dict(base_cfg["data"]), base_cfg["model"], base_cfg["train"]
     cfg["data"].update({k: v for k, v in limits.items() if v and (args.quick or k != "batch_size")})
+    if not args.quick:
+        cfg["data"]["batch_size"] = q["batch_size"]
     d = cfg["data"]
 
     run_dir = RUNS_DIR / cfg["exp_id"]

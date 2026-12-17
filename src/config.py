@@ -64,6 +64,7 @@ DEFAULTS: dict[str, Any] = {
         "base_run": "baseline_v1",
         "epochs": 3,             # fine-tuning epochs with fake quantization
         "lr": 1.0e-5,
+        "batch_size": 32,        # QAT needs far more memory per image than normal training
         "preserve_sparsity": False,  # True for a pruned base run: keeps its zeros (TF-MOT PQAT)
     },
 }

@@ -131,8 +131,16 @@ CORRUPTIONS = {f.__name__: f for f in (gaussian_noise, motion_blur, defocus_blur
 
 # ---------------------------------------------------------------- data
 
-def robustness_subset() -> tuple[list[str], list[int]]:
-    """50 test tiles per class, fixed (seed 42). Written to data/splits/ on first use so it is visible in git."""
+def robustness_subset(per_class: int = PER_CLASS) -> tuple[list[str], list[int]]:
+    """50 test tiles per class, fixed (seed 42). Written to data/splits/ on first use so it is visible in git.
+    Another per_class (only for quick checks) samples in memory and is never written."""
+    if per_class != PER_CLASS:
+        paths, labels = load_split("test")
+        rng = random.Random(SEED)
+        chosen = []
+        for c in sorted(set(labels)):
+            chosen += sorted(rng.sample([i for i, l in enumerate(labels) if l == c], per_class))
+        return [paths[i] for i in chosen], [labels[i] for i in chosen]
     if SUBSET_CSV.exists():
         with open(SUBSET_CSV, newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
@@ -240,6 +248,7 @@ def main() -> None:
     ap.add_argument("--ucmerced", default=None, help="folder with the 21 UC Merced class folders")
     ap.add_argument("--data-root", default=DEFAULT_DATA_ROOT)
     ap.add_argument("--no-log", action="store_true", help="do not append to results/results.csv")
+    ap.add_argument("--per-class", type=int, default=PER_CLASS, help="tiles per class (other than 50: quick check only)")
     ap.add_argument("--notes", default="")
     args = ap.parse_args()
     if args.examples:
@@ -254,9 +263,9 @@ def main() -> None:
         raise SystemExit("All models in one call must use the same input size")
     size = sizes.pop()
 
-    rel, labels = robustness_subset()
+    rel, labels = robustness_subset(args.per_class)
     labels = np.array(labels)
-    print(f"Loading {len(rel)} test tiles (50 per class) ...")
+    print(f"Loading {len(rel)} test tiles ({args.per_class} per class) ...")
     clean = [load_rgb(str(Path(args.data_root) / p)) for p in rel]
 
     results = {m.name: [] for m in models}
@@ -308,7 +317,7 @@ def main() -> None:
         mean_c = float(np.mean(corrupted)) if corrupted else None
         print(f"{m.name}: clean {clean_acc:.4f}, mean corrupted {mean_c if mean_c is None else round(mean_c, 4)}"
               + (f", UC Merced {acc_uc[m.name]:.4f}" if m.name in acc_uc else ""))
-        if not args.no_log and len(args.corruptions) == len(CORRUPTIONS):
+        if not args.no_log and len(args.corruptions) == len(CORRUPTIONS) and args.per_class == PER_CLASS:
             append_row({
                 "exp_id": m.exp_id, "owner": m.cfg.get("owner", ""), "method": m.cfg.get("method", ""),
                 "variant": m.variant, "split": "robustness", "top1": clean_acc,

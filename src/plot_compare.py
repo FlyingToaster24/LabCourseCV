@@ -7,7 +7,9 @@ Writes figures/comparison/:
     comparison_test.csv          one row per (model, variant): accuracy, sizes, latency, robustness
     accuracy_vs_latency.png      top-1 vs CPU latency, marker area = file size (the plan's bubble plot)
     quantization.png             M3: test accuracy and file size per TFLite variant
-    robustness.png               accuracy per corruption (mean of 3 severities) + UC Merced if measured
+    robustness.png               accuracy per corruption and severity, INT8 deployment candidates
+    robustness_m1.png            the same for the M1 augmentation variants vs the baseline
+    m1_augmentation.png          validation top-1 per training recipe (baseline, M1 variants, M2, final)
 The newest row per (exp_id, variant, split) counts, as everywhere else.
 """
 
@@ -37,7 +39,38 @@ MODELS = {
     "final_v1": ("Final (M1+M2)", AQUA),
     "prune_final_s50": ("Final pruned 50 %", AQUA),
 }
-QAT_OF = {"qat_baseline_v1": "baseline_v1", "qat_final_v1": "final_v1", "qat_prune_final_s50": "prune_final_s50"}
+M1_MODELS = {  # only in the table and the M1 figures
+    "m1_geometric": ("M1 geometric", VAL),
+    "m1_geo_photo": ("M1 geo + photometric", VAL),
+    "m1_geo_photo_mixup": ("M1 geo + photo + MixUp", VAL),
+}
+QAT_OF = {"qat_baseline_v1": "baseline_v1", "qat_final": "final_v1", "qat_prune_final_s50": "prune_final_s50"}
+
+
+def _qat_bases() -> None:
+    """A QAT run's base comes from its train_summary.json (qat_final may be based on the M2 model)."""
+    import json
+    for q in list(QAT_OF):
+        p = REPO_ROOT / "runs" / q / "train_summary.json"
+        if p.exists():
+            base = json.loads(p.read_text(encoding="utf-8")).get("base_run")
+            if base in MODELS:
+                QAT_OF[q] = base
+
+
+def _prune_final_base() -> None:
+    """prune_final_s50 is the pruned final model; if the M2 model was chosen as final, label and colour it as M2."""
+    import yaml
+    p = REPO_ROOT / "runs" / "prune_final_s50" / "config.yaml"
+    if p.exists():
+        base = (yaml.safe_load(p.read_text(encoding="utf-8")).get("prune") or {}).get("base_run")
+        if base in MODELS and base != "final_v1":
+            MODELS["prune_final_s50"] = (f"{MODELS[base][0]}, pruned 50 %", MODELS[base][1])
+
+
+_qat_bases()
+_prune_final_base()
+
 VARIANTS = ["keras", "fp32", "fp16", "dynamic", "int8"]
 MARKERS = {"fp32": "o", "fp16": "D", "dynamic": "^", "int8": "s", "qat": "P"}
 VARIANT_LABEL = {"keras": "Keras", "fp32": "FP32", "fp16": "FP16", "dynamic": "dynamic-range INT8",
@@ -62,7 +95,7 @@ def table(rows: list[dict], split: str, machine: str | None) -> list[dict]:
         if r["latency_pc_ms"] and (machine is None or machine.lower() in r["notes"].lower()):
             latency[(r["exp_id"], r["variant"])] = float(r["latency_pc_ms"])
     out = []
-    names = list(MODELS) + list(QAT_OF)
+    names = list(MODELS) + list(M1_MODELS) + list(QAT_OF)
     for exp_id in names:
         for v in VARIANTS:
             r = newest.get((exp_id, v, split))
@@ -70,7 +103,7 @@ def table(rows: list[dict], split: str, machine: str | None) -> list[dict]:
                 continue
             rob = newest.get((exp_id, v, "robustness"), {})
             is_qat = exp_id in QAT_OF
-            label = (MODELS[QAT_OF[exp_id]][0] if is_qat else MODELS[exp_id][0])
+            label = (MODELS[QAT_OF[exp_id]][0] if is_qat else {**MODELS, **M1_MODELS}[exp_id][0])
             out.append({
                 "model": label, "exp_id": exp_id, "variant": "qat" if is_qat else v,
                 "top1": num(r["top1"]), "top5": num(r["top5"]), "macro_f1": num(r["macro_f1"]),
@@ -94,41 +127,72 @@ def write_table(t: list[dict], path: Path) -> None:
 
 def colour(r):
     key = QAT_OF.get(r["exp_id"], r["exp_id"])
-    return MODELS[key][1]
+    return {**MODELS, **M1_MODELS}[key][1]
+
+
+def spread(ys: list[float], gap: float, lo: float, hi: float) -> list[float]:
+    """Label positions at least `gap` apart and inside [lo, hi], each as close to its point as possible."""
+    order = sorted(range(len(ys)), key=lambda i: ys[i])
+    pos = [0.0] * len(ys)
+    last = lo - gap
+    for i in order:                      # upwards: no overlap, not below lo
+        pos[i] = max(ys[i], last + gap, lo)
+        last = pos[i]
+    nxt = hi + gap
+    for i in reversed(order):            # downwards: not above hi, still no overlap
+        pos[i] = min(pos[i], nxt - gap, hi)
+        nxt = pos[i]
+    return pos
 
 
 def plot_bubbles(t: list[dict], path: Path, split: str, machine: str | None) -> Path | None:
     # FP32 vs INT8 only: FP16 and dynamic-range are in quantization.png (and would crowd the labels)
-    pts = [r for r in t if r["variant"] in ("fp32", "int8", "qat") and r["latency_ms"] is not None]
+    pts = [r for r in t if r["variant"] in ("fp32", "int8", "qat") and r["latency_ms"] is not None
+           and QAT_OF.get(r["exp_id"], r["exp_id"]) in MODELS]
     if not pts:
         print("No latency rows yet: skipping accuracy_vs_latency.png (run scripts/latency_batch.py first)")
         return None
-    fig, ax = plt.subplots(figsize=(8.2, 5.2))
+    fig, ax = plt.subplots(figsize=(8.2, 5.8))
     for r in pts:
         ax.scatter(r["latency_ms"], r["top1"], s=60 * r["size_mb"], marker=MARKERS[r["variant"]],
                    color=colour(r), alpha=0.85, edgecolors="white", linewidths=2, zorder=3)
-        ax.annotate(f"{r['model']}, {VARIANT_LABEL[r['variant']].split(' (')[0]}\n{r['size_mb']:.1f} MB",
-                    (r["latency_ms"], r["top1"]), xytext=(9 if r["variant"] == "fp32" else -11, -3),
-                    textcoords="offset points", fontsize=8, color=INK, va="center",
-                    ha="left" if r["variant"] == "fp32" else "right")
+    hi_lat = max(r["latency_ms"] for r in pts)
+    ylo = min(0.88, min(r["top1"] for r in pts) - 0.01)
+    yhi = max(0.95, max(r["top1"] for r in pts) + 0.01)
+    for side in ("right", "left"):  # FP32 labels right of their marker, INT8/QAT labels left
+        group = [r for r in pts if (r["variant"] == "fp32") == (side == "right")]
+        if not group:
+            continue
+        pad = (yhi - ylo) * 0.03
+        gap = min(max(0.0042, (yhi - ylo) * 0.045), (yhi - ylo - 2 * pad) / max(len(group) - 1, 1))
+        ys = spread([r["top1"] for r in group], gap, ylo + pad, yhi - pad)
+        for r, y in zip(group, ys):
+            dx = hi_lat * (0.06 if side == "right" else -0.05)
+            short = {"fp32": "FP32", "int8": "INT8", "qat": "INT8 QAT"}[r["variant"]]
+            ax.annotate(f"{r['model']}, {short} · {r['size_mb']:.1f} MB",
+                        (r["latency_ms"], r["top1"]), xytext=(r["latency_ms"] + dx, y), textcoords="data",
+                        fontsize=7.5, color=INK, va="center", ha="left" if side == "right" else "right",
+                        arrowprops=dict(arrowstyle="-", color=INK_2, lw=0.6, shrinkA=0, shrinkB=4))
     ax.yaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
     ax.set_xlabel("Latency per tile, CPU, 1 thread (ms)  ← faster")
     ax.set_ylabel(f"Top-1 accuracy ({split} set)")
     lo = min(r["latency_ms"] for r in pts)
     hi = max(r["latency_ms"] for r in pts)
-    ax.set_xlim(0, hi * 1.6)
-    ylo = min(r["top1"] for r in pts)
-    ax.set_ylim(min(0.88, ylo - 0.01), 0.95)
+    ax.set_xlim(0, hi * 1.75)
+    ax.set_ylim(ylo, yhi)
     ax.axhline(0.90, color=INK_2, lw=1, ls="--")
-    ax.text(hi * 1.58, 0.9005, "mission target 90 %", ha="right", va="bottom", color=INK_2, fontsize=8)
-    handles = [plt.Line2D([], [], ls="", marker="o", color=c, ms=8, label=l)
-               for k, (l, c) in MODELS.items() if any(QAT_OF.get(r["exp_id"], r["exp_id"]) == k for r in pts)]
+    ax.text(hi * 1.73, 0.9005, "mission target 90 %", ha="right", va="bottom", color=INK_2, fontsize=8)
+    seen, handles = set(), []
+    for k, (l, c) in MODELS.items():  # one legend entry per colour (a pruned final model shares its base's colour)
+        if c not in seen and any(QAT_OF.get(r["exp_id"], r["exp_id"]) == k for r in pts):
+            seen.add(c)
+            handles.append(plt.Line2D([], [], ls="", marker="o", color=c, ms=8, label=l))
     handles += [plt.Line2D([], [], ls="", marker=MARKERS[v], color=INK_2, ms=7, label=VARIANT_LABEL[v])
                 for v in MARKERS if any(r["variant"] == v for r in pts)]
-    ax.legend(handles=handles, loc="lower right", fontsize=8, ncol=2)
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.13), fontsize=8, ncol=4, frameon=False)
     ax.set_title("Accuracy vs latency (marker area = file size)", loc="left", color=INK, fontsize=12)
     note = "latency: TFLite, batch 1, 1 thread, median of 200 runs (see results.csv notes)" + (f", {machine}" if machine else "")
-    fig.text(0.01, 0.0, note, color=INK_2, fontsize=8)
+    fig.text(0.01, 0.005, note, color=INK_2, fontsize=8)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
@@ -179,32 +243,44 @@ def plot_quantization(t: list[dict], path: Path, split: str) -> Path | None:
     return path
 
 
-def plot_robustness(path: Path) -> Path | None:
-    files = {}
-    for exp_id in list(MODELS) + list(QAT_OF):
-        for v in VARIANTS:
-            p = REPO_ROOT / "results" / "robustness" / f"{exp_id}_{v}.csv"
-            if p.exists():
-                files[(exp_id, v)] = p
-    if not files:
+def robustness_entries() -> list[tuple]:
+    """(exp_id, variant, label, colour, linestyle) for the main robustness figure: INT8 deployment candidates."""
+    rdir = REPO_ROOT / "results" / "robustness"
+    have = lambda e, v: (rdir / f"{e}_{v}.csv").exists()
+    if have("final_v1", "int8") or have("prune_final_s50", "int8"):
+        final_base = QAT_OF.get("qat_final", "final_v1")
+        cand = [("baseline_v1", "int8", "Baseline", GREY, "-"),
+                ("hasan_m2_full_cosine_batch32_20epochs", "int8", "M2 tuned", TRAIN, "-"),
+                ("final_v1", "int8", "Final (M1+M2)", AQUA, "-"),
+                ("prune_final_s50", "int8", MODELS["prune_final_s50"][0], MODELS["prune_final_s50"][1], "--"),
+                ("qat_final", "int8", f"{MODELS.get(final_base, ('Final',))[0]}, QAT", MODELS.get(final_base, ('', AQUA))[1], ":")]
+    else:
+        cand = [("baseline_v1", "int8", "Baseline", GREY, "-"),
+                ("hasan_m2_full_cosine_batch32_20epochs", "int8", "M2 tuned", TRAIN, "-"),
+                ("prune_std_s50", "int8", "M4 pruned 50 %", VAL, "-")]
+    return [c for c in cand if have(c[0], c[1])]
+
+
+def m1_entries() -> list[tuple]:
+    rdir = REPO_ROOT / "results" / "robustness"
+    cand = [("baseline_v1", "fp32", "Baseline (no augmentation)", GREY, "-")]
+    cand += [(e, "keras", l, c, ls) for (e, (l, c)), ls in zip(M1_MODELS.items(), ["-", "--", ":"])]
+    return [c for c in cand if (rdir / f"{c[0]}_{c[1]}.csv").exists()]
+
+
+def plot_robustness(path: Path, entries: list[tuple], note: str) -> Path | None:
+    if len(entries) < 2:
         return None
-    # one line per model: prefer int8 (the deployment format), else fp32/keras
-    chosen = {}
-    for (exp_id, v), p in files.items():
-        rank = {"int8": 0, "fp32": 1, "keras": 2}.get(v, 3)
-        if exp_id not in chosen or rank < chosen[exp_id][0]:
-            chosen[exp_id] = (rank, v, p)
     tests = list(CORRUPTION_LABEL)
     fig, axes = plt.subplots(1, len(tests), figsize=(14, 3.4), sharey=True)
-    for exp_id, (_, v, p) in chosen.items():
-        rows = list(csv.DictReader(open(p, encoding="utf-8")))
+    for exp_id, v, label, c, ls in entries:
+        rows = list(csv.DictReader(open(REPO_ROOT / "results" / "robustness" / f"{exp_id}_{v}.csv", encoding="utf-8")))
         clean = float(next(r["top1"] for r in rows if r["test"] == "clean"))
-        label, c = MODELS.get(exp_id, MODELS.get(QAT_OF.get(exp_id, ""), (exp_id, INK)))
         for ax, test in zip(axes, tests):
             sev = sorted((int(r["severity"]), float(r["top1"])) for r in rows if r["test"] == test)
             if sev:
-                ax.plot([0] + [s for s, _ in sev], [clean] + [a for _, a in sev], "-o", color=c, lw=2, ms=4,
-                        label=f"{label} ({v.upper() if v != 'keras' else 'Keras'})")
+                ax.plot([0] + [s for s, _ in sev], [clean] + [a for _, a in sev], ls=ls, marker="o", color=c,
+                        lw=2, ms=4, label=label if ax is axes[0] else None)
     for ax, test in zip(axes, tests):
         ax.set_title(CORRUPTION_LABEL[test], loc="left", color=INK, fontsize=10)
         ax.set_xticks([0, 1, 2, 3])
@@ -214,8 +290,40 @@ def plot_robustness(path: Path) -> Path | None:
     fig.supxlabel("Severity", fontsize=9, color=INK_2)
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=len(l), fontsize=9, bbox_to_anchor=(0.5, -0.1))
-    fig.text(0.01, 1.0, "2,250 test tiles (50 per class), same corrupted images for every model",
-             color=INK_2, fontsize=8, va="bottom")
+    fig.text(0.01, 1.0, note, color=INK_2, fontsize=8, va="bottom")
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+def plot_m1(rows: list[dict], path: Path) -> Path | None:
+    """Validation top-1 of every training recipe: what M1 augmentation and M2 tuning each add."""
+    newest = {(r["exp_id"], r["variant"], r["split"]): r for r in rows}
+    order = [("baseline_v1", "Baseline (constant LR, early stop)", GREY),
+             *[(e, l, c) for e, (l, c) in M1_MODELS.items()],
+             ("hasan_m2_full_cosine_batch32_20epochs", "M2 tuned (cosine, full schedule)", TRAIN),
+             ("final_v1", "Final: M2 recipe + best M1", AQUA)]
+    pts = [(l, c, float(newest[(e, "keras", "val")]["top1"])) for e, l, c in order if (e, "keras", "val") in newest]
+    if len(pts) < 2 or not any(e in M1_MODELS for e, _, _ in order if (e, "keras", "val") in newest):
+        return None
+    fig, ax = plt.subplots(figsize=(7.5, 0.55 * len(pts) + 1.2))
+    base = pts[0][2]
+    for i, (l, c, v) in enumerate(pts):
+        y = len(pts) - 1 - i
+        ax.plot([base, v], [y, y], color=c, lw=2, alpha=0.5)
+        ax.plot(v, y, "o", color=c, ms=9, zorder=3)
+        ax.text(v + 0.0015, y, f"{v:.2%}", va="center", fontsize=8.5, color=INK)
+    ax.axvline(base, color=INK_2, lw=1, ls="--")
+    ax.set_yticks(range(len(pts)))
+    ax.set_yticklabels([p[0] for p in pts][::-1], fontsize=9)
+    ax.xaxis.set_major_locator(mticker.MultipleLocator(0.01))
+    ax.xaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
+    lo = min(p[2] for p in pts)
+    hi = max(p[2] for p in pts)
+    ax.set_xlim(lo - 0.006, hi + 0.012)
+    ax.set_title("Validation top-1 per training recipe (6,300 tiles)", loc="left", color=INK, fontsize=12)
+    ax.grid(axis="y", visible=False)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
@@ -228,12 +336,17 @@ def main() -> None:
     ap.add_argument("--machine", default=None, help="only latency rows whose notes contain this text")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    t = table(load_rows(), args.split, args.machine)
+    rows = load_rows()
+    t = table(rows, args.split, args.machine)
     write_table(t, OUT / f"comparison_{args.split}.csv")
     made = [OUT / f"comparison_{args.split}.csv",
             plot_bubbles(t, OUT / "accuracy_vs_latency.png", args.split, args.machine),
             plot_quantization(t, OUT / "quantization.png", args.split),
-            plot_robustness(OUT / "robustness.png")]
+            plot_robustness(OUT / "robustness.png", robustness_entries(),
+                            "INT8 models, 2,250 test tiles (50 per class), same corrupted images for every model"),
+            plot_robustness(OUT / "robustness_m1.png", m1_entries(),
+                            "Effect of augmentation (M1): float models, same 2,250 corrupted test tiles"),
+            plot_m1(rows, OUT / "m1_augmentation.png")]
     for p in made:
         if p:
             print(f"Wrote {p}")

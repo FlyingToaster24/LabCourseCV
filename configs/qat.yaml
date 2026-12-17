@@ -9,4 +9,5 @@ qat:
   base_run: baseline_v1
   epochs: 3
   lr: 1.0e-5
+  batch_size: 32
   preserve_sparsity: false

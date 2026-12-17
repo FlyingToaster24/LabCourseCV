@@ -9,4 +9,5 @@ dependencies = [
     "tensorflow-model-optimization==0.8.1",
     "matplotlib",
     "pyyaml",
+    "opencv-python-headless",
 ]
