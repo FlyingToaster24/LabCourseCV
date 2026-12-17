@@ -1,5 +1,17 @@
 # Handover: project state
 
+## Update 17 Dec 2026 (Alp)
+
+- M1: Hasan ran `m1_geometric` (90.81 % val, same as the baseline). Only the results.csv row is on GitHub, not the
+  model, so its test and robustness numbers come from the re-run in the pipeline below.
+- **All remaining training is one command**: `python scripts/run_remaining.py` (M1 sweep, final model, pruning, QAT,
+  robustness, latency, figures, deliverables, web demo). Setup for a GPU desktop: `docs/TRAINING_ON_GPU_DESKTOP.md`.
+  The whole chain passed a smoke test on 17 Dec (tiny data, every step and figure).
+- **Phase 4 (opened 17 Dec):** each group tells the chair which deployment device it wants; browser or own-phone
+  deployment is allowed. Our group server (Moodle, "Group 5") is a JupyterLab with an RTX 2080 Ti and TF 2.21.
+  A browser/phone demo with on-device benchmark is ready in `deploy/web/` (`python deploy/web/serve.py`).
+- Plan checkboxes updated in `Mobile CV Lab Project Plan (NWPU-RESISC45).md`.
+
 ## Update 16 Dec 2026 (Alp)
 
 | Area | State |

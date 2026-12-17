@@ -37,6 +37,13 @@ Open: blur robustness, and the final model with augmentation (M1 + M2), which st
 | `figures/09_accuracy_vs_latency_all_models.png` | Comparison / recommendation | The trade-off plot (bubble = size) |
 | `figures/10_failure_cases_m2_int8_test.png` | Failure cases | Palace/church, airport/runway; mistakes made at ~100 % confidence |
 | `figures/11_m2_int8_confusion_test.png`, `12_...top_confusions...` | Failure cases (backup) | Full confusion matrix, top pairs |
+| `figures/14_m1_augmentation_val.png` | M1 / M2 | Validation top-1 per training recipe (fills in after the remaining runs) |
+
+After the remaining training (`python scripts/run_remaining.py`, see `docs/TRAINING_ON_GPU_DESKTOP.md`) this folder
+is refreshed automatically: final-model figures (10–15), tables, and `models/final_*.tflite`.
+
+Deployment demo for the poster photo and the video: `deploy/web/` (`python deploy/web/serve.py`, open it on a phone,
+press "Benchmark this device", take a screenshot or screen recording).
 
 ## Text drafts → `poster_text/`
 

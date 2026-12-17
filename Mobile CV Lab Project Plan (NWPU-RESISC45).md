@@ -160,52 +160,52 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 - [x] Agree on this plan in the group chat · All · Tue 24 Nov
 - [ ] Select NWPU-RESISC45 in the Moodle dataset poll (only one member per group) · Alp · Tue 24 Nov
 - [ ] Email the instructor: which hardware and toolchain Phase 4 uses, so the export path is planned early · Alper · Tue 24 Nov
-- [ ] Download NWPU-RESISC45, upload to the NAS, write split files and class list · Alp · Wed 25 Nov
-- [ ] Data loader in `src/data.py` (preprocess\_input, caching, prefetch) · Alp · Thu 26 Nov
+- [x] Download NWPU-RESISC45, upload to the NAS, write split files and class list · Alp · Wed 25 Nov
+- [x] Data loader in `src/data.py` (preprocess\_input, caching, prefetch) · Alp · Thu 26 Nov
 - [ ] Log in to a PC-pool GPU machine and run a test job that reads from the NAS · All · Fri 27 Nov
-- [ ] Application scenario and mission requirements as poster text · Alp · Sun 29 Nov
+- [x] Application scenario and mission requirements as poster text · Alp · Sun 29 Nov · *docs/poster/01_scenario.md*
 
 ### Step 2: Build baseline
 
-- [ ] Repository, folder structure, `results.csv` template · Hasan · Wed 25 Nov
-- [ ] `train.py`: config-driven, two-phase fine-tuning, early stopping, checkpoints, fixed seed · Hasan · Fri 27 Nov
-- [ ] `evaluate.py`: top-1, top-5, macro-F1, per-class accuracy, confusion matrix, params, size; appends to `results.csv` · Kevin · Fri 27 Nov
-- [ ] `export_tflite.py` (FP32 first, quantized variants added in M3) · Alper · Sun 29 Nov
-- [ ] `benchmark_latency.py` following the latency protocol · Kevin · Sun 29 Nov
-- [ ] Train, evaluate and freeze baseline v1 (weights, config, results row) · Hasan · Mon 30 Nov
-- [ ] Baseline figures: training curves, confusion matrix · Kevin · Wed 2 Dec
+- [x] Repository, folder structure, `results.csv` template · Hasan · Wed 25 Nov
+- [x] `train.py`: config-driven, two-phase fine-tuning, early stopping, checkpoints, fixed seed · Hasan · Fri 27 Nov
+- [x] `evaluate.py`: top-1, top-5, macro-F1, per-class accuracy, confusion matrix, params, size; appends to `results.csv` · Kevin · Fri 27 Nov
+- [x] `export_tflite.py` (FP32 first, quantized variants added in M3) · Alper · Sun 29 Nov
+- [x] `benchmark_latency.py` following the latency protocol · Kevin · Sun 29 Nov
+- [x] Train, evaluate and freeze baseline v1 (weights, config, results row) · Hasan · Mon 30 Nov
+- [x] Baseline figures: training curves, confusion matrix · Kevin · Wed 2 Dec
 
 ### Step 3: Improve the model
 
-- [ ] M1: implement the augmentation variants · Denis · Wed 2 Dec
-- [ ] M2: set up the tuner or grid · Hasan · Wed 2 Dec
-- [ ] M3: post-training quantization variants of baseline v1 (size, accuracy, latency) · Alper · Sun 6 Dec
-- [ ] M4: sparsity sweep on baseline v1 · Kevin · Sun 6 Dec
-- [ ] M1 and M2: first sweep finished · Denis, Hasan · Sun 6 Dec
+- [x] M1: implement the augmentation variants · Denis · Wed 2 Dec · *presets in src/augment.py, configs/m1_*.yaml*
+- [x] M2: set up the tuner or grid · Hasan · Wed 2 Dec
+- [x] M3: post-training quantization variants of baseline v1 (size, accuracy, latency) · Alper · Sun 6 Dec · *16 Dec, all four PTQ variants for baseline and M2*
+- [x] M4: sparsity sweep on baseline v1 · Kevin · Sun 6 Dec
+- [ ] M1 and M2: first sweep finished · Denis, Hasan · Sun 6 Dec · *status 17 Dec: M2 done; M1: only m1_geometric run (90.81 % val, Hasan 16 Dec), the other two are in scripts/run_remaining.py*
 - [ ] One slide of preliminary results per member · All · Tue 8 Dec
 - [ ] Status deck for the feedback session (5 to 6 slides) · Alper · Wed 9 Dec
 - [ ] Project Discussions and Feedback, 14:00; write down the feedback · All · Thu 10 Dec
-- [ ] M3: quantization-aware training if full INT8 loses more than 1 percentage point · Alper · Sun 13 Dec
-- [ ] M4: XNNPACK pruning-policy variant · Kevin · Sun 13 Dec
-- [ ] Hand the best M1 configuration to Hasan · Denis · Mon 14 Dec
-- [ ] Each method final: best configuration, results rows, 1 to 2 figures, 3 to 5 bullet points · All · Tue 15 Dec
-- [ ] Train the combined final FP32 model (best M1 + best M2) · Hasan · Fri 18 Dec
-- [ ] Prune the final model · Kevin · Tue 22 Dec
-- [ ] Quantize the final and the pruned model into the deployment candidates (FP32, INT8, pruned + INT8) · Alper · Wed 23 Dec
+- [x] M3: quantization-aware training if full INT8 loses more than 1 percentage point · Alper · Sun 13 Dec · *not needed: INT8 loses 0.9 / 0.6 points; src/qat.py ready and part of scripts/run_remaining.py*
+- [x] M4: XNNPACK pruning-policy variant · Kevin · Sun 13 Dec
+- [ ] Hand the best M1 configuration to Hasan · Denis · Mon 14 Dec · *status 17 Dec: open: chosen automatically by scripts/run_remaining.py (best M1 by val)*
+- [ ] Each method final: best configuration, results rows, 1 to 2 figures, 3 to 5 bullet points · All · Tue 15 Dec · *status 17 Dec: M2, M3, M4 done; M1 waiting for the two remaining variants*
+- [ ] Train the combined final FP32 model (best M1 + best M2) · Hasan · Fri 18 Dec · *status 17 Dec: open: scripts/run_remaining.py stage final (GPU desktop)*
+- [ ] Prune the final model · Kevin · Tue 22 Dec · *status 17 Dec: open: scripts/run_remaining.py stage prune*
+- [ ] Quantize the final and the pruned model into the deployment candidates (FP32, INT8, pruned + INT8) · Alper · Wed 23 Dec · *status 17 Dec: open: scripts/run_remaining.py stages final + qat*
 
 ### Step 4: Benchmark and analyze
 
-- [ ] Robustness suite in `src/robustness.py`: corruptions + UC Merced class mapping · Denis · Wed 2 Dec
-- [ ] Robustness results for baseline v1 · Denis · Thu 3 Dec
-- [ ] Robustness results for each method's best model · each owner, collected by Denis · Tue 15 Dec
-- [ ] Comparison table and accuracy vs PC-latency plot (bubble = size) for all variants · Kevin · Wed 23 Dec
+- [x] Robustness suite in `src/robustness.py`: corruptions + UC Merced class mapping · Denis · Wed 2 Dec · *16 Dec (Alp), UC Merced mapping included; UC Merced run still needs the dataset*
+- [x] Robustness results for baseline v1 · Denis · Thu 3 Dec · *16 Dec*
+- [ ] Robustness results for each method's best model · each owner, collected by Denis · Tue 15 Dec · *status 17 Dec: done for M2, M3, M4 (16 Dec); M1 + final models in scripts/run_remaining.py*
+- [x] Comparison table and accuracy vs PC-latency plot (bubble = size) for all variants · Kevin · Wed 23 Dec · *16 Dec, src/plot_compare.py; redrawn automatically after the final runs*
 - [ ] Robustness results for the deployment candidates · Denis · Thu 7 Jan
 - [ ] Update table and plot with on-device latency · Kevin · Tue 12 Jan
-- [ ] Failure-case analysis: confusion matrix of the final model, most confused class pairs, example misclassified tiles · Kevin · Tue 12 Jan
+- [ ] Failure-case analysis: confusion matrix of the final model, most confused class pairs, example misclassified tiles · Kevin · Tue 12 Jan · *status 17 Dec: done for the M2 INT8 model (16 Dec); redrawn for the final model by scripts/run_remaining.py*
 
 ### Step 5: Deploy
 
-- [ ] Read the Phase 4 material, set up the hardware toolchain, deploy baseline v1 as a smoke test · Alper · Wed 23 Dec (Thu 7 Jan lab session if there is no access before the break)
+- [ ] Read the Phase 4 material, set up the hardware toolchain, deploy baseline v1 as a smoke test · Alper · Wed 23 Dec (Thu 7 Jan lab session if there is no access before the break) · *status 17 Dec: Phase 4 read 17 Dec: device choice to be sent to the chair; browser/phone deployment with LiteRT.js allowed*
 - [ ] Deploy the three candidates on the hardware · Alper · Sun 10 Jan
 - [ ] On-device measurements: test-subset accuracy (must match the PC), median latency, throughput, memory, file size · Kevin with Alper · Tue 12 Jan
 - [ ] Demo: folder of tiles in, predicted class and confidence on screen; photos and a screen capture for poster and video · Alper · Tue 12 Jan
