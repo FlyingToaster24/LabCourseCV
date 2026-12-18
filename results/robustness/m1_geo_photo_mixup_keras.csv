@@ -1,0 +1,23 @@
+test,severity,param,top1,drop_pp
+clean,0,null,0.9347,0.00
+gaussian_noise,1,8,0.9089,2.58
+gaussian_noise,2,16,0.7671,16.76
+gaussian_noise,3,32,0.3342,60.04
+motion_blur,1,5,0.8738,6.09
+motion_blur,2,9,0.6524,28.22
+motion_blur,3,15,0.3613,57.33
+defocus_blur,1,1.5,0.9204,1.42
+defocus_blur,2,3.0,0.8356,9.91
+defocus_blur,3,5.0,0.6213,31.33
+jpeg,1,50,0.9218,1.29
+jpeg,2,30,0.9107,2.40
+jpeg,3,10,0.6249,30.98
+low_light,1,"[0.8, -25]",0.9338,0.09
+low_light,2,"[0.6, -50]",0.9138,2.09
+low_light,3,"[0.4, -75]",0.7124,22.22
+haze,1,0.2,0.9307,0.40
+haze,2,0.4,0.9080,2.67
+haze,3,0.6,0.8089,12.58
+downsample,1,2,0.9142,2.04
+downsample,2,3,0.8573,7.73
+downsample,3,4,0.7676,16.71

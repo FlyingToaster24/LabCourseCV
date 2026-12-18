@@ -1,0 +1,6 @@
+true_class,predicted_class,count,share_of_true_class,reverse_count
+church,palace,14,0.1000,13
+palace,church,13,0.0929,14
+commercial_area,church,11,0.0786,7
+wetland,lake,9,0.0643,5
+forest,meadow,8,0.0571,2
