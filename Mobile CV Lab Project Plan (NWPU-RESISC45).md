@@ -181,27 +181,27 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 - [x] M2: set up the tuner or grid · Hasan · Wed 2 Dec
 - [x] M3: post-training quantization variants of baseline v1 (size, accuracy, latency) · Alper · Sun 6 Dec · *16 Dec, all four PTQ variants for baseline and M2*
 - [x] M4: sparsity sweep on baseline v1 · Kevin · Sun 6 Dec
-- [ ] M1 and M2: first sweep finished · Denis, Hasan · Sun 6 Dec · *status 17 Dec: M2 done; M1: only m1_geometric run (90.81 % val, Hasan 16 Dec), the other two are in scripts/run_remaining.py*
+- [x] M1 and M2: first sweep finished · Denis, Hasan · Sun 6 Dec · *18 Dec (Alp, run_remaining.py): all three M1 variants, best m1_geo_photo_mixup 92.90 % val / 93.06 % test*
 - [ ] One slide of preliminary results per member · All · Tue 8 Dec
 - [ ] Status deck for the feedback session (5 to 6 slides) · Alper · Wed 9 Dec
 - [ ] Project Discussions and Feedback, 14:00; write down the feedback · All · Thu 10 Dec
 - [x] M3: quantization-aware training if full INT8 loses more than 1 percentage point · Alper · Sun 13 Dec · *not needed: INT8 loses 0.9 / 0.6 points; src/qat.py ready and part of scripts/run_remaining.py*
 - [x] M4: XNNPACK pruning-policy variant · Kevin · Sun 13 Dec
-- [ ] Hand the best M1 configuration to Hasan · Denis · Mon 14 Dec · *status 17 Dec: open: chosen automatically by scripts/run_remaining.py (best M1 by val)*
-- [ ] Each method final: best configuration, results rows, 1 to 2 figures, 3 to 5 bullet points · All · Tue 15 Dec · *status 17 Dec: M2, M3, M4 done; M1 waiting for the two remaining variants*
-- [ ] Train the combined final FP32 model (best M1 + best M2) · Hasan · Fri 18 Dec · *status 17 Dec: open: scripts/run_remaining.py stage final (GPU desktop)*
-- [ ] Prune the final model · Kevin · Tue 22 Dec · *status 17 Dec: open: scripts/run_remaining.py stage prune*
-- [ ] Quantize the final and the pruned model into the deployment candidates (FP32, INT8, pruned + INT8) · Alper · Wed 23 Dec · *status 17 Dec: open: scripts/run_remaining.py stages final + qat*
+- [x] Hand the best M1 configuration to Hasan · Denis · Mon 14 Dec · *18 Dec: chosen automatically (m1_geo_photo_mixup, best val)*
+- [x] Each method final: best configuration, results rows, 1 to 2 figures, 3 to 5 bullet points · All · Tue 15 Dec · *18 Dec: M1 done too*
+- [x] Train the combined final FP32 model (best M1 + best M2) · Hasan · Fri 18 Dec · *18 Dec (Alp): final_v1, 94.22 % test (Keras)*
+- [x] Prune the final model · Kevin · Tue 22 Dec · *18 Dec (Alp): prune_final_s50, 92.95 % Keras / 92.73 % INT8 test, 1.70 MB gzipped*
+- [x] Quantize the final and the pruned model into the deployment candidates (FP32, INT8, pruned + INT8) · Alper · Wed 23 Dec · *18 Dec (Alp): PTQ + QAT; qat_final INT8 93.90 %, qat_prune_final_s50 93.49 %*
 
 ### Step 4: Benchmark and analyze
 
 - [x] Robustness suite in `src/robustness.py`: corruptions + UC Merced class mapping · Denis · Wed 2 Dec · *16 Dec (Alp), UC Merced mapping included; UC Merced run still needs the dataset*
 - [x] Robustness results for baseline v1 · Denis · Thu 3 Dec · *16 Dec*
-- [ ] Robustness results for each method's best model · each owner, collected by Denis · Tue 15 Dec · *status 17 Dec: done for M2, M3, M4 (16 Dec); M1 + final models in scripts/run_remaining.py*
+- [x] Robustness results for each method's best model · each owner, collected by Denis · Tue 15 Dec · *18 Dec: M1 variants and final models added*
 - [x] Comparison table and accuracy vs PC-latency plot (bubble = size) for all variants · Kevin · Wed 23 Dec · *16 Dec, src/plot_compare.py; redrawn automatically after the final runs*
-- [ ] Robustness results for the deployment candidates · Denis · Thu 7 Jan
+- [x] Robustness results for the deployment candidates · Denis · Thu 7 Jan · *18 Dec (PC/TFLite): final_v1 FP32/INT8, prune_final_s50 INT8, all QAT models; on-device check still open*
 - [ ] Update table and plot with on-device latency · Kevin · Tue 12 Jan
-- [ ] Failure-case analysis: confusion matrix of the final model, most confused class pairs, example misclassified tiles · Kevin · Tue 12 Jan · *status 17 Dec: done for the M2 INT8 model (16 Dec); redrawn for the final model by scripts/run_remaining.py*
+- [x] Failure-case analysis: confusion matrix of the final model, most confused class pairs, example misclassified tiles · Kevin · Tue 12 Jan · *18 Dec: redrawn for final_v1 INT8 (figures/final_v1/); poster text 05 updated 20 Dec*
 
 ### Step 5: Deploy
 
