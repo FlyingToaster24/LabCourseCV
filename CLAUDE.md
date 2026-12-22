@@ -1,6 +1,7 @@
 # CLAUDE.md: context for AI assistants working on this repo
 
-TUM Lab Course Mobile Computer Vision (W26/27). Team: Alp (Alper), Hasan, Denis, Kevin.
+TUM Lab Course Mobile Computer Vision (W26/27). Team: Yiğitalp, Hasan, Denis, Kevin.
+(`Alp-Desktop` in the results is the name of Yiğitalp's computer. Do not rename it; the scripts look for it.)
 Task: NWPU-RESISC45 scene classification (45 classes) with MobileNetV2, compressed for edge hardware,
 presented as an A0 poster + a short video.
 
@@ -22,11 +23,11 @@ Read these first, in this order:
 - Weights are gitignored (`runs/`, `*.keras`, `*.tflite`). Exceptions force-added on purpose:
   `runs/baseline_v1/`, `runs/prune_std_s50/` (best M4 setting on the baseline), Hasan's M2 runs, and the INT8 files
   of `final_v1`, `prune_final_s50` and `qat_final` (recommended model). The other files of those last three runs are
-  only on Alp's desktop. Add others with `git add -f` only when a teammate needs the file.
+  only on Yiğitalp's desktop. Add others with `git add -f` only when a teammate needs the file.
 
 ## Compute
 
-- All planned training is done (18 Dec, `scripts/run_remaining.py` on Alp's GPU desktop).
+- All planned training is done (18 Dec, `scripts/run_remaining.py` on Yiğitalp's GPU desktop).
 - GPU training without a GPU desktop: Google Colab. `notebooks/prune_sweep_colab.ipynb` is the template. It clones the repo, rebuilds the
   dataset from the Hugging Face copy `timm/resisc45` with the original file names (checked against the split CSVs;
   baseline accuracy reproduces exactly), backs every run up to Google Drive and resumes after a disconnect.
@@ -35,6 +36,6 @@ Read these first, in this order:
 - Latency: what matters is that every model is timed on the
   same machine in one session: `python scripts/latency_batch.py --machine "<name>"` (1 thread, batch 1,
   50 warm-up, median of 200; needs only numpy + ai-edge-litert or tensorflow). The comparison table uses
-  Alp's desktop CPU (18 Dec); a new model means re-timing every model there in one go.
+  Yiğitalp's desktop CPU (18 Dec); a new model means re-timing every model there in one go.
 - On-device latency goes into `latency_device_ms`: open `deploy/web/benchmark/` on the phone, then
   `python scripts/log_device_result.py result.json`.

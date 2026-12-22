@@ -29,7 +29,7 @@ that script. Changes made by hand in PowerPoint are lost when the script runs ag
 | Mean accuracy under corruptions, INT8 PTQ / QAT | 71.6 / 77.3 % | 72.0 % / – | 76.2 / **80.0 %** | 76.1 / 78.4 % |
 
 Latency: TFLite, batch 1, 1 thread, median of 7 interleaved rounds, every model on one machine in one session
-(Alp's desktop CPU, 18 Dec). All models share the MobileNetV2 architecture, so the latency only depends on FP32 vs
+(Yiğitalp's desktop CPU, 18 Dec). All models share the MobileNetV2 architecture, so the latency only depends on FP32 vs
 INT8, not on the training recipe.
 
 **Recommendation: final model + quantization-aware INT8 (`qat_final`)**: 93.90 %, 2.8 MB, 80.0 % under corruptions, 86.4 % on UC Merced.
@@ -75,7 +75,7 @@ Identical to `docs/poster/`; all on the 18 Dec numbers. The image and link paths
 
 ## Models → `models/` (not in git, local copy only)
 
-`scripts/run_remaining.py` copies the final TFLite files here on the machine that ran it (Alp's desktop); in git
+`scripts/run_remaining.py` copies the final TFLite files here on the machine that ran it (Yiğitalp's desktop); in git
 only `classes.txt` is here. The INT8 files of the final candidates are also in git under `runs/final_v1/`,
 `runs/prune_final_s50/` and `runs/qat_final/` (`model_int8.tflite`). Input: 224 x 224 RGB, raw pixels 0..255
 (uint8 for the INT8 files; the model rescales internally). Output: 45 class scores, index → class in `classes.txt`.

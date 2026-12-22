@@ -3,7 +3,7 @@
 ## Comparison (test set, 6,300 tiles)
 
 Latency: TFLite, batch 1, 1 CPU thread, median of 7 interleaved rounds, every model timed on one machine in one
-session (Alp's desktop CPU, 18 Dec). These are desktop times, not device times. All models have the same
+session (Yiğitalp's desktop CPU, 18 Dec). These are desktop times, not device times. All models have the same
 MobileNetV2 architecture, so FP32 runs at about 5.7 ms and INT8 at about 3.5 ms for every one of them.
 Mean corrupted = mean accuracy over 7 corruptions x 3 severities on the 2,250-tile robustness subset.
 

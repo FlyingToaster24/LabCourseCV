@@ -1,6 +1,6 @@
 """Create the fixed train/val/test split files for NWPU-RESISC45.
 
-Run this ONCE (Alper), commit the files in data/, and everyone else uses them.
+Run this ONCE (Yiğitalp), commit the files in data/, and everyone else uses them.
 Nobody re-runs it later, otherwise results stop being comparable.
 
 What it writes:

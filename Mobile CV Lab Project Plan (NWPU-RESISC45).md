@@ -1,6 +1,6 @@
 # Mobile CV Lab: Project Plan (NWPU-RESISC45)
 
-Nov 23, 2026 · @Alper Karayaman
+Nov 23, 2026 · @Yiğitalp
 
 ## Decisions at a glance
 
@@ -14,11 +14,11 @@ We classify aerial scene tiles from NWPU-RESISC45 (all 45 classes) with a fine-t
 | Baseline (Step 2) | MobileNetV2 (width 1.0, 224 x 224 input, ImageNet weights), fine-tuned in TensorFlow/Keras |
 | Method 1 (Step 3) | Data augmentation: Denis |
 | Method 2 (Step 3) | Hyperparameter tuning and regularization: Hasan |
-| Method 3 (Step 3) | Quantization (INT8): Alp |
+| Method 3 (Step 3) | Quantization (INT8): Yiğitalp |
 | Method 4 (Step 3) | Pruning: Kevin |
 | Robustness / domain shift | Synthetic corruptions on the NWPU test set plus a cross-dataset test on UC Merced (19 shared classes) |
 | Tooling | TensorFlow/Keras, TF Model Optimization Toolkit, TFLite export (same stack as the Phase 3 notebooks) |
-| Compute | Colab and Alp's GPU desktop; latency for the comparison on one desktop CPU (the PC pool and the NAS from the first version were not used) |
+| Compute | Colab and Yiğitalp's GPU desktop; latency for the comparison on one desktop CPU (the PC pool and the NAS from the first version were not used) |
 
 The method owners are a proposal; swap among yourselves if someone prefers a different method. The fixed rule: every method is compared against the same frozen baseline, on the same split, with the same evaluation script.
 
@@ -81,7 +81,7 @@ Two methods raise accuracy and robustness (M1, M2), two shrink and speed up the 
 | --- | --- | --- | --- |
 | M1 Data augmentation | Denis | Accuracy, robustness; no inference cost | Geometric only / + photometric / + MixUp or CutMix |
 | M2 Hyperparameter tuning and regularization | Hasan | Accuracy | Learning-rate schedule, optimizer, regularization, input resolution |
-| M3 Quantization | Alper | Size, latency | FP32 / float16 / dynamic-range INT8 / full INT8 / QAT |
+| M3 Quantization | Yiğitalp | Size, latency | FP32 / float16 / dynamic-range INT8 / full INT8 / QAT |
 | M4 Pruning | Kevin | Size, latency | 30 / 50 / 70 / 80 % sparsity, standard vs XNNPACK policy |
 
 Every owner delivers the same four things: the method as an option in the shared code, a small sweep (3 to 5 runs, more for M2), the best configuration with its rows in `results.csv`, and 1 to 2 poster figures with 3 to 5 bullet points.
@@ -101,7 +101,7 @@ Every owner delivers the same four things: the method as an option in the shared
 - KerasTuner (Hyperband or random search) or a small manual grid; about 15 to 25 short runs, full-length training only for the best configuration.
 - Report the best configuration, the accuracy gain and one sensitivity plot (for example accuracy vs learning rate).
 
-**M3 Quantization (Alp)**
+**M3 Quantization (Yiğitalp)**
 
 - TFLite converter variants: FP32 reference, float16, dynamic-range INT8, full-integer INT8 with a representative dataset of about 300 training images.
 - If full INT8 loses more than about 1 percentage point: quantization-aware training (`tfmot.quantization.keras.quantize_model`), a few fine-tuning epochs.
@@ -113,9 +113,9 @@ Every owner delivers the same four things: the method as an option in the shared
 - TF-MOT `prune_low_magnitude` with a polynomial-decay schedule to 30 / 50 / 70 / 80 % sparsity, fine-tune, `strip_pruning`, convert to TFLite.
 - Report accuracy vs sparsity, gzipped size and latency.
 - Plain unstructured sparsity mostly shrinks the compressed file and does not speed up inference. For real CPU speed-ups, also try the `PruneForLatencyOnXNNPack` policy, which prunes only 1x1 convolutions so TFLite can run them sparse ([TF-MOT guide](https://www.tensorflow.org/model_optimization/guide/pruning/pruning_for_on_device_inference); MobileNetV2 needs a small padding change on its first convolution, shown there).
-- At the end, quantize the pruned model together with Alper (pruned + INT8).
+- At the end, quantize the pruned model together with Yiğitalp (pruned + INT8).
 
-**Combined final model.** Best M1 + best M2 settings, retrained once by Hasan (final FP32 model). Kevin prunes it, Alper quantizes it, giving the deployment candidates: FP32, INT8, pruned + INT8.
+**Combined final model.** Best M1 + best M2 settings, retrained once by Hasan (final FP32 model). Kevin prunes it, Yiğitalp quantizes it, giving the deployment candidates: FP32, INT8, pruned + INT8.
 
 **Optional stretch** (whoever finishes early): MobileNetV2 with width 0.5 / 0.75 and MobileNetV3-Small trained with the final recipe, as extra points on the accuracy vs latency plot.
 
@@ -158,19 +158,19 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 ### Step 1: Choose task and dataset
 
 - [x] Agree on this plan in the group chat · All · Tue 24 Nov
-- [ ] Select NWPU-RESISC45 in the Moodle dataset poll (only one member per group) · Alp · Tue 24 Nov
-- [ ] Email the instructor: which hardware and toolchain Phase 4 uses, so the export path is planned early · Alper · Tue 24 Nov
-- [x] Download NWPU-RESISC45, upload to the NAS, write split files and class list · Alp · Wed 25 Nov
-- [x] Data loader in `src/data.py` (preprocess\_input, caching, prefetch) · Alp · Thu 26 Nov
+- [ ] Select NWPU-RESISC45 in the Moodle dataset poll (only one member per group) · Yiğitalp · Tue 24 Nov
+- [ ] Email the instructor: which hardware and toolchain Phase 4 uses, so the export path is planned early · Yiğitalp · Tue 24 Nov
+- [x] Download NWPU-RESISC45, upload to the NAS, write split files and class list · Yiğitalp · Wed 25 Nov
+- [x] Data loader in `src/data.py` (preprocess\_input, caching, prefetch) · Yiğitalp · Thu 26 Nov
 - [ ] Log in to a PC-pool GPU machine and run a test job that reads from the NAS · All · Fri 27 Nov · *dropped, PC pool not used*
-- [x] Application scenario and mission requirements as poster text · Alp · Sun 29 Nov · *docs/poster/01_scenario.md*
+- [x] Application scenario and mission requirements as poster text · Yiğitalp · Sun 29 Nov · *docs/poster/01_scenario.md*
 
 ### Step 2: Build baseline
 
 - [x] Repository, folder structure, `results.csv` template · Hasan · Wed 25 Nov
 - [x] `train.py`: config-driven, two-phase fine-tuning, early stopping, checkpoints, fixed seed · Hasan · Fri 27 Nov
 - [x] `evaluate.py`: top-1, top-5, macro-F1, per-class accuracy, confusion matrix, params, size; appends to `results.csv` · Kevin · Fri 27 Nov
-- [x] `export_tflite.py` (FP32 first, quantized variants added in M3) · Alper · Sun 29 Nov
+- [x] `export_tflite.py` (FP32 first, quantized variants added in M3) · Yiğitalp · Sun 29 Nov
 - [x] `benchmark_latency.py` following the latency protocol · Kevin · Sun 29 Nov
 - [x] Train, evaluate and freeze baseline v1 (weights, config, results row) · Hasan · Mon 30 Nov
 - [x] Baseline figures: training curves, confusion matrix · Kevin · Wed 2 Dec
@@ -179,23 +179,23 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 
 - [x] M1: implement the augmentation variants · Denis · Wed 2 Dec · *presets in src/augment.py, configs/m1_*.yaml*
 - [x] M2: set up the tuner or grid · Hasan · Wed 2 Dec
-- [x] M3: post-training quantization variants of baseline v1 (size, accuracy, latency) · Alper · Sun 6 Dec · *16 Dec, all four PTQ variants for baseline and M2*
+- [x] M3: post-training quantization variants of baseline v1 (size, accuracy, latency) · Yiğitalp · Sun 6 Dec · *16 Dec, all four PTQ variants for baseline and M2*
 - [x] M4: sparsity sweep on baseline v1 · Kevin · Sun 6 Dec
-- [x] M1 and M2: first sweep finished · Denis, Hasan · Sun 6 Dec · *18 Dec (Alp, run_remaining.py): all three M1 variants, best m1_geo_photo_mixup 92.90 % val / 93.06 % test*
+- [x] M1 and M2: first sweep finished · Denis, Hasan · Sun 6 Dec · *18 Dec (Yiğitalp, run_remaining.py): all three M1 variants, best m1_geo_photo_mixup 92.90 % val / 93.06 % test*
 - [ ] One slide of preliminary results per member · All · Tue 8 Dec
-- [ ] Status deck for the feedback session (5 to 6 slides) · Alper · Wed 9 Dec
+- [ ] Status deck for the feedback session (5 to 6 slides) · Yiğitalp · Wed 9 Dec
 - [ ] Project Discussions and Feedback, 14:00; write down the feedback · All · Thu 10 Dec
-- [x] M3: quantization-aware training if full INT8 loses more than 1 percentage point · Alper · Sun 13 Dec · *18 Dec: done; PTQ loses 1.1 points on the final model, QAT 0.3*
+- [x] M3: quantization-aware training if full INT8 loses more than 1 percentage point · Yiğitalp · Sun 13 Dec · *18 Dec: done; PTQ loses 1.1 points on the final model, QAT 0.3*
 - [x] M4: XNNPACK pruning-policy variant · Kevin · Sun 13 Dec
 - [x] Hand the best M1 configuration to Hasan · Denis · Mon 14 Dec · *18 Dec: chosen automatically (m1_geo_photo_mixup, best val)*
 - [x] Each method final: best configuration, results rows, 1 to 2 figures, 3 to 5 bullet points · All · Tue 15 Dec · *18 Dec: M1 done too*
-- [x] Train the combined final FP32 model (best M1 + best M2) · Hasan · Fri 18 Dec · *18 Dec (Alp): final_v1, 94.22 % test (Keras)*
-- [x] Prune the final model · Kevin · Tue 22 Dec · *18 Dec (Alp): prune_final_s50, 92.95 % Keras / 92.73 % INT8 test, 1.70 MB gzipped*
-- [x] Quantize the final and the pruned model into the deployment candidates (FP32, INT8, pruned + INT8) · Alper · Wed 23 Dec · *18 Dec (Alp): PTQ + QAT; qat_final INT8 93.90 %, qat_prune_final_s50 93.49 %*
+- [x] Train the combined final FP32 model (best M1 + best M2) · Hasan · Fri 18 Dec · *18 Dec (Yiğitalp): final_v1, 94.22 % test (Keras)*
+- [x] Prune the final model · Kevin · Tue 22 Dec · *18 Dec (Yiğitalp): prune_final_s50, 92.95 % Keras / 92.73 % INT8 test, 1.70 MB gzipped*
+- [x] Quantize the final and the pruned model into the deployment candidates (FP32, INT8, pruned + INT8) · Yiğitalp · Wed 23 Dec · *18 Dec (Yiğitalp): PTQ + QAT; qat_final INT8 93.90 %, qat_prune_final_s50 93.49 %*
 
 ### Step 4: Benchmark and analyze
 
-- [x] Robustness suite in `src/robustness.py`: corruptions + UC Merced class mapping · Denis · Wed 2 Dec · *16 Dec (Alp), UC Merced mapping included; UC Merced run 22 Dec*
+- [x] Robustness suite in `src/robustness.py`: corruptions + UC Merced class mapping · Denis · Wed 2 Dec · *16 Dec (Yiğitalp), UC Merced mapping included; UC Merced run 22 Dec*
 - [x] Robustness results for baseline v1 · Denis · Thu 3 Dec · *16 Dec*
 - [x] Robustness results for each method's best model · each owner, collected by Denis · Tue 15 Dec · *18 Dec: M1 variants and final models added; UC Merced added 22 Dec (seven models)*
 - [x] Comparison table and accuracy vs PC-latency plot (bubble = size) for all variants · Kevin · Wed 23 Dec · *16 Dec, src/plot_compare.py; redrawn automatically after the final runs*
@@ -205,23 +205,23 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 
 ### Step 5: Deploy
 
-- [ ] Read the Phase 4 material, set up the hardware toolchain, deploy baseline v1 as a smoke test · Alper · Wed 23 Dec (Thu 7 Jan lab session if there is no access before the break) · *status 17 Dec: Phase 4 read 17 Dec: device choice to be sent to the chair; browser/phone deployment with LiteRT.js allowed*
-- [ ] Deploy the three candidates on the hardware · Alper · Sun 10 Jan · *22 Dec: page with all candidates ready (deploy/web/benchmark/), not run on a device yet*
-- [ ] On-device measurements: test-subset accuracy (must match the PC), median latency, throughput, memory, file size · Kevin with Alper · Tue 12 Jan
-- [ ] Demo: folder of tiles in, predicted class and confidence on screen; photos and a screen capture for poster and video · Alper · Tue 12 Jan
-- [ ] Bring hardware questions to the lab sessions on Thu 7, 14 and 21 Jan, 14:00 to 16:00 · Alper, Kevin
+- [ ] Read the Phase 4 material, set up the hardware toolchain, deploy baseline v1 as a smoke test · Yiğitalp · Wed 23 Dec (Thu 7 Jan lab session if there is no access before the break) · *status 17 Dec: Phase 4 read 17 Dec: device choice to be sent to the chair; browser/phone deployment with LiteRT.js allowed*
+- [ ] Deploy the three candidates on the hardware · Yiğitalp · Sun 10 Jan · *22 Dec: page with all candidates ready (deploy/web/benchmark/), not run on a device yet*
+- [ ] On-device measurements: test-subset accuracy (must match the PC), median latency, throughput, memory, file size · Kevin with Yiğitalp · Tue 12 Jan
+- [ ] Demo: folder of tiles in, predicted class and confidence on screen; photos and a screen capture for poster and video · Yiğitalp · Tue 12 Jan
+- [ ] Bring hardware questions to the lab sessions on Thu 7, 14 and 21 Jan, 14:00 to 16:00 · Yiğitalp, Kevin
 
 ### Step 6: Final recommendation and deliverables
 
 - [ ] Own poster section (text + figures) in `Poster Template.pptx` · All · Wed 6 Jan
 - [ ] Assemble poster v1 (A0) · Denis · Sun 10 Jan
-- [ ] Final recommendation: chosen model vs mission requirements, trade-offs, limitations · Alper · Wed 13 Jan · *22 Dec: text written (docs/poster/05), Alper to confirm; device latency missing*
+- [ ] Final recommendation: chosen model vs mission requirements, trade-offs, limitations · Yiğitalp · Wed 13 Jan · *22 Dec: text written (docs/poster/05), Yiğitalp to confirm; device latency missing*
 - [ ] Feedback on poster v1 at the lab session · All · Thu 14 Jan
 - [ ] Poster v2 · Denis · Sun 17 Jan
 - [ ] Video v1: 2 to 3 slides, MP4, no sound, 120 s max · Kevin · Sun 17 Jan
 - [ ] Proofread; check every number on poster and video against `results.csv` · All (numbers: Kevin) · Tue 19 Jan
 - [ ] Final check with the tutors at the lab session · All · Thu 21 Jan
-- [ ] Export poster as A0 PDF + PPTX and video as MP4, upload to Moodle · Denis (poster), Kevin (video), Alper (upload) · Thu 21 Jan evening, one day before the Fri 22 Jan deadline
+- [ ] Export poster as A0 PDF + PPTX and video as MP4, upload to Moodle · Denis (poster), Kevin (video), Yiğitalp (upload) · Thu 21 Jan evening, one day before the Fri 22 Jan deadline
 - [ ] Rehearse the poster pitch; everyone can explain all four methods · All · Wed 27 Jan
 - [ ] Poster session in Ottobrunn, 14:00 to 16:00 · All · Fri 29 Jan
 
@@ -239,7 +239,7 @@ Each member owns one method plus one shared piece of infrastructure and one deli
 
 | Member | Method | Infrastructure | Steps 5 and 6 |
 | --- | --- | --- | --- |
-| Alper | M3 Quantization | Dataset, splits, data loader, TFLite export | Coordination and Moodle submissions, 10 Dec status deck, deployment lead, demo, final recommendation |
+| Yiğitalp | M3 Quantization | Dataset, splits, data loader, TFLite export | Coordination and Moodle submissions, 10 Dec status deck, deployment lead, demo, final recommendation |
 | Hasan | M2 Hyperparameter tuning and regularization | Repository, training script | Baseline v1, combined final FP32 model |
 | Denis | M1 Data augmentation | Robustness and domain-shift suite | Robustness results, poster assembly (v1, v2, final) |
 | Kevin | M4 Pruning | Evaluation and latency scripts | Results table, accuracy vs latency plot, failure cases, on-device measurements, video |
