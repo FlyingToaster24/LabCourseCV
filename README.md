@@ -3,6 +3,10 @@
 TUM Lab Course Mobile Computer Vision (W26/27). Group: Alper, Hasan, Denis, Kevin.
 Plan, owners and deadlines: `Mobile CV Lab Project Plan (NWPU-RESISC45).md` (export of the shared plan doc).
 
+Result: MobileNetV2 with augmentation, tuning and quantization-aware INT8 training (`qat_final`) reaches **93.90 %**
+test accuracy at **2.8 MB** and 3.5 ms per tile on a desktop CPU (baseline: 91.10 %, 9.1 MB, 5.7 ms). Current state
+and open tasks: `docs/HANDOVER.md`.
+
 ## Setup
 
 With uv (recommended):
@@ -19,7 +23,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-GPU: TensorFlow has no GPU support on native Windows. On a Linux machine with an NVIDIA GPU (PC pool) install
+GPU: TensorFlow has no GPU support on native Windows. On Linux or WSL2 with an NVIDIA GPU install
 `pip install "tensorflow[and-cuda]==2.21.*"` instead of plain `tensorflow`.
 
 ## Dataset
@@ -62,14 +66,13 @@ The pipeline runs these steps, which also work on their own:
 
 Quick pipeline check (a few minutes, also without GPU): `python -m src.train configs/baseline.yaml --quick`.
 
-`runs/` stays on your machine (copy finished runs to the NAS to share models). `results/results.csv`
-and `figures/` are in git: pull before you run, commit and push right after, so rows from different
-people do not conflict.
+`runs/` stays on your machine. Models that others need are force-added to git (`git add -f`, see CLAUDE.md for
+the list). `results/results.csv` and `figures/` are in git: pull before you run, commit and push right after, so rows
+from different people do not conflict.
 
 ## Pruning (M4)
 
-Starts from a trained run (default `baseline_v1`, copy `runs/baseline_v1/` from the NAS first) and
-fine-tunes it while TF-MOT zeroes out the smallest weights. Settings: `configs/prune.yaml`.
+Starts from a trained run (default `baseline_v1`, in git) and fine-tunes it while TF-MOT zeroes out the smallest weights. Settings: `configs/prune.yaml`.
 
 ```
 python scripts/prune_sweep.py --check                      # ~15-minute check on a tiny subset, nothing logged
@@ -78,13 +81,9 @@ python scripts/prune_sweep.py --policy xnnpack             # only 1x1 convs, spa
 python -m src.prune configs/prune.yaml --set prune.sparsity=0.7 --set exp_id=prune_std_s70   # one run
 ```
 
-Split between Colab and the PC pool (latency only counts from the PC pool):
-
-1. Colab, accuracy: `notebooks/prune_sweep_colab.ipynb` (runs both policies with `--no-latency`, backs every run up
-   to Google Drive, resumes after a disconnect).
-2. PC pool, latency: copy the `runs/prune_*` folders from Drive into `runs/`, then
-   `python scripts/prune_sweep.py --latency-only` and `python scripts/prune_sweep.py --latency-only --policy xnnpack`.
-   This re-evaluates the existing TFLite files with latency and redraws `figures/pruning/`.
+On Colab (accuracy only, latency afterwards on one machine): `notebooks/prune_sweep_colab.ipynb` runs both policies
+with `--no-latency`, backs every run up to Google Drive and resumes after a disconnect. Then copy the `runs/prune_*`
+folders into `runs/` and time all models in one session with `python scripts/latency_batch.py --machine "<name>"`.
 
 Models saved on Windows (e.g. `runs/baseline_v1/model.keras`) store their weight keys with backslashes and do
 not open with plain `keras.models.load_model` on Linux or macOS. Load them with `src.models.load_model`, which
@@ -111,9 +110,22 @@ python -m src.failure_cases <exp_id> --variant int8 --name "Final model"   # mis
 - `src/robustness.py` uses a fixed 2,250-tile test subset (50 per class, `data/splits/test_robustness_subset.csv`),
   so every model sees identical corrupted images. Results: `results/robustness/<exp_id>_<variant>.csv` plus one
   `split=robustness` row per model in `results.csv`.
-- Remaining GPU work (M1 sweep, combined final model, pruning it, QAT) is one notebook:
-  `notebooks/final_pipeline_colab.ipynb`. New configs: `configs/m1_*.yaml`, `configs/m2_best.yaml`,
-  `configs/final_v1.yaml`, `configs/qat.yaml`.
+- The whole chain (M1 sweep, final model, pruning, QAT, robustness, latency, figures) ran on 18 Dec with
+  `python scripts/run_remaining.py` (setup: `docs/TRAINING_ON_GPU_DESKTOP.md`); `notebooks/final_pipeline_colab.ipynb`
+  is the Colab version. Configs: `configs/m1_*.yaml`, `m2_best.yaml`, `final_v1.yaml`, `qat.yaml`.
+- UC Merced without a local setup: `notebooks/ucmerced_colab.ipynb` (Colab, CPU is enough).
+
+## On a phone or in the browser
+
+```
+python deploy/web/serve.py                      # demo: open the printed address on a device in the same Wi-Fi
+                                                # benchmark of five models: add /benchmark/ to the address
+python scripts/log_device_result.py result.json # save the copied benchmark result as latency_device_ms rows
+python -m src.plot_compare                      # then also draws figures/comparison/device_latency.png
+```
+
+Everything runs on the device (TFLite in WebAssembly), nothing is uploaded. `python scripts/make_benchmark_page.py`
+rebuilds the benchmark's models and the PC reference predictions.
 
 ## Conventions
 
@@ -126,7 +138,8 @@ python -m src.failure_cases <exp_id> --variant int8 --name "Final model"   # mis
 - Tune on `val`; evaluate on `test` only for finished configurations.
 - Latency protocol: TFLite, batch 1, 224 x 224, 1 CPU thread, 50 warm-up + 200 timed runs, median.
   Compare only numbers from the same machine type.
-- Never commit datasets, model weights, TFLite files or virtual environments (see `.gitignore`).
+- Never commit datasets or virtual environments. Model weights and TFLite files are ignored too, except the few
+  files that were force-added on purpose.
 
 ## Layout
 
@@ -135,8 +148,11 @@ configs/        one YAML per experiment (baseline.yaml = the frozen reference)
 data/           classes.txt, splits/*.csv (fixed, in git)
 docs/poster/    poster text drafts, one file per section
 figures/        poster figures per experiment (in git)
+deliverables/   figures, tables and texts for the poster and the video
+deploy/web/     browser and phone demo, on-device benchmark
+notebooks/      Colab versions of the training and test runs
 results/        results.csv, one row per (experiment, variant, split)
-scripts/        make_splits.py, smoke_test.py, run_pipeline.py, prune_sweep.py
+scripts/        run_pipeline.py (one experiment), run_remaining.py (the whole chain), latency_batch.py, ...
 src/            config, data, augment, models, train, evaluate, export_tflite, benchmark_latency, plots,
-                prune, plot_pruning
+                prune, qat, robustness, failure_cases, plot_compare, plot_pruning
 ```

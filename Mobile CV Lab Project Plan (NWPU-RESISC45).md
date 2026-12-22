@@ -18,7 +18,7 @@ We classify aerial scene tiles from NWPU-RESISC45 (all 45 classes) with a fine-t
 | Method 4 (Step 3) | Pruning: Kevin |
 | Robustness / domain shift | Synthetic corruptions on the NWPU test set plus a cross-dataset test on UC Merced (19 shared classes) |
 | Tooling | TensorFlow/Keras, TF Model Optimization Toolkit, TFLite export (same stack as the Phase 3 notebooks) |
-| Compute | Dataset on the TUM NAS, training on the PC-pool GPUs, Colab only for quick tests |
+| Compute | Colab and Alp's GPU desktop; latency for the comparison on one desktop CPU (the PC pool and the NAS from the first version were not used) |
 
 The method owners are a proposal; swap among yourselves if someone prefers a different method. The fixed rule: every method is compared against the same frozen baseline, on the same split, with the same evaluation script.
 
@@ -36,7 +36,7 @@ Why NWPU-RESISC45:
 
 We use all 45 classes, not a 5-class subset: the results are more meaningful and the dataset is small enough.
 
-**Split.** Use the standard split from Google Research's remote\_sensing\_representations (also used by torchgeo and by the Hugging Face copy `timm/resisc45`): 18,900 train / 6,300 validation / 6,300 test (60/20/20). All tuning happens on validation; the test set is only used for the final numbers of each experiment.
+**Split.** Our own random split, stratified by class (420 / 140 / 140 tiles per class) with seed 42, made with `scripts/make_splits.py` and stored in `data/splits/`: 18,900 train / 6,300 validation / 6,300 test (60/20/20). It is not the Google Research split, so our numbers are not directly comparable with papers that use that one. All tuning happens on validation; the test set is only used for the final numbers of each experiment.
 
 **Download.** Easiest is [timm/resisc45 on Hugging Face](https://huggingface.co/datasets/timm/resisc45) (splits included). The official link on the Moodle page works too. Copy the extracted images to the NAS in `train/`, `val/`, `test/` class folders.
 
@@ -89,7 +89,7 @@ Every owner delivers the same four things: the method as an option in the shared
 **M1 Data augmentation (Denis)**
 
 - Geometric: horizontal and vertical flips, random 90 degree rotations, random zoom/crop. Aerial tiles have no "up", so rotations keep the label.
-- Photometric: brightness, contrast, saturation and hue jitter.
+- Photometric: brightness, contrast and saturation jitter (hue was planned but not implemented).
 - Mixing: MixUp or CutMix as a third variant.
 - Keras preprocessing layers (RandomFlip, RandomRotation, RandomZoom, RandomContrast, RandomBrightness) in the training pipeline only.
 - Report clean test accuracy and robustness-suite accuracy per variant: augmentation is the method most likely to improve robustness.
@@ -134,7 +134,7 @@ One repository, one evaluation script and one `results.csv` are the single sourc
 
 **Columns of `results.csv`:** exp\_id, owner, method, config, top1, top5, macro\_f1, params, size\_keras\_mb, size\_tflite\_mb, latency\_pc\_ms, latency\_device\_ms, acc\_corruptions\_mean, acc\_ucmerced, notes, date.
 
-**Latency protocol** (identical for everyone): TFLite model, batch 1, 224 x 224 input, same PC-pool machine type, 1 CPU thread, 50 warm-up runs, then median of 200 timed runs. Repeated on the deployment hardware in Step 5.
+**Latency protocol** (identical for everyone): TFLite model, batch 1, 224 x 224 input, same machine and same session for all models, 1 CPU thread, 50 warm-up runs, then median of 200 timed runs. Repeated on the deployment device in Step 5.
 
 **Robustness and domain-shift suite** (Denis builds it, everyone runs it on their best model through the same script):
 
@@ -162,7 +162,7 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 - [ ] Email the instructor: which hardware and toolchain Phase 4 uses, so the export path is planned early · Alper · Tue 24 Nov
 - [x] Download NWPU-RESISC45, upload to the NAS, write split files and class list · Alp · Wed 25 Nov
 - [x] Data loader in `src/data.py` (preprocess\_input, caching, prefetch) · Alp · Thu 26 Nov
-- [ ] Log in to a PC-pool GPU machine and run a test job that reads from the NAS · All · Fri 27 Nov
+- [ ] Log in to a PC-pool GPU machine and run a test job that reads from the NAS · All · Fri 27 Nov · *dropped, PC pool not used*
 - [x] Application scenario and mission requirements as poster text · Alp · Sun 29 Nov · *docs/poster/01_scenario.md*
 
 ### Step 2: Build baseline
@@ -185,7 +185,7 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 - [ ] One slide of preliminary results per member · All · Tue 8 Dec
 - [ ] Status deck for the feedback session (5 to 6 slides) · Alper · Wed 9 Dec
 - [ ] Project Discussions and Feedback, 14:00; write down the feedback · All · Thu 10 Dec
-- [x] M3: quantization-aware training if full INT8 loses more than 1 percentage point · Alper · Sun 13 Dec · *not needed: INT8 loses 0.9 / 0.6 points; src/qat.py ready and part of scripts/run_remaining.py*
+- [x] M3: quantization-aware training if full INT8 loses more than 1 percentage point · Alper · Sun 13 Dec · *18 Dec: done; PTQ loses 1.1 points on the final model, QAT 0.3*
 - [x] M4: XNNPACK pruning-policy variant · Kevin · Sun 13 Dec
 - [x] Hand the best M1 configuration to Hasan · Denis · Mon 14 Dec · *18 Dec: chosen automatically (m1_geo_photo_mixup, best val)*
 - [x] Each method final: best configuration, results rows, 1 to 2 figures, 3 to 5 bullet points · All · Tue 15 Dec · *18 Dec: M1 done too*
@@ -197,16 +197,16 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 
 - [x] Robustness suite in `src/robustness.py`: corruptions + UC Merced class mapping · Denis · Wed 2 Dec · *16 Dec (Alp), UC Merced mapping included; UC Merced run still needs the dataset*
 - [x] Robustness results for baseline v1 · Denis · Thu 3 Dec · *16 Dec*
-- [x] Robustness results for each method's best model · each owner, collected by Denis · Tue 15 Dec · *18 Dec: M1 variants and final models added*
+- [x] Robustness results for each method's best model · each owner, collected by Denis · Tue 15 Dec · *18 Dec: M1 variants and final models added; UC Merced run open (notebooks/ucmerced_colab.ipynb)*
 - [x] Comparison table and accuracy vs PC-latency plot (bubble = size) for all variants · Kevin · Wed 23 Dec · *16 Dec, src/plot_compare.py; redrawn automatically after the final runs*
 - [x] Robustness results for the deployment candidates · Denis · Thu 7 Jan · *18 Dec (PC/TFLite): final_v1 FP32/INT8, prune_final_s50 INT8, all QAT models; on-device check still open*
-- [ ] Update table and plot with on-device latency · Kevin · Tue 12 Jan
+- [ ] Update table and plot with on-device latency · Kevin · Tue 12 Jan · *22 Dec: deploy/web/benchmark/ measures it on a phone; needs one run*
 - [x] Failure-case analysis: confusion matrix of the final model, most confused class pairs, example misclassified tiles · Kevin · Tue 12 Jan · *18 Dec: redrawn for final_v1 INT8 (figures/final_v1/); poster text 05 updated 20 Dec*
 
 ### Step 5: Deploy
 
 - [ ] Read the Phase 4 material, set up the hardware toolchain, deploy baseline v1 as a smoke test · Alper · Wed 23 Dec (Thu 7 Jan lab session if there is no access before the break) · *status 17 Dec: Phase 4 read 17 Dec: device choice to be sent to the chair; browser/phone deployment with LiteRT.js allowed*
-- [ ] Deploy the three candidates on the hardware · Alper · Sun 10 Jan
+- [ ] Deploy the three candidates on the hardware · Alper · Sun 10 Jan · *22 Dec: page with all candidates ready (deploy/web/benchmark/), not run on a device yet*
 - [ ] On-device measurements: test-subset accuracy (must match the PC), median latency, throughput, memory, file size · Kevin with Alper · Tue 12 Jan
 - [ ] Demo: folder of tiles in, predicted class and confidence on screen; photos and a screen capture for poster and video · Alper · Tue 12 Jan
 - [ ] Bring hardware questions to the lab sessions on Thu 7, 14 and 21 Jan, 14:00 to 16:00 · Alper, Kevin
@@ -215,7 +215,7 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 
 - [ ] Own poster section (text + figures) in `Poster Template.pptx` · All · Wed 6 Jan
 - [ ] Assemble poster v1 (A0) · Denis · Sun 10 Jan
-- [ ] Final recommendation: chosen model vs mission requirements, trade-offs, limitations · Alper · Wed 13 Jan
+- [ ] Final recommendation: chosen model vs mission requirements, trade-offs, limitations · Alper · Wed 13 Jan · *22 Dec: text written (docs/poster/05), Alper to confirm; device latency and UC Merced missing*
 - [ ] Feedback on poster v1 at the lab session · All · Thu 14 Jan
 - [ ] Poster v2 · Denis · Sun 17 Jan
 - [ ] Video v1: 2 to 3 slides, MP4, no sound, 120 s max · Kevin · Sun 17 Jan

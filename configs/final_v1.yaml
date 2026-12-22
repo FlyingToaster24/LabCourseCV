@@ -1,6 +1,6 @@
 # Combined final model (plan, Step 3): best M2 recipe (configs/m2_best.yaml) + best M1 augmentation.
-# data.augment / data.mix below are a placeholder until the M1 sweep is done; the Colab notebook
-# (notebooks/final_pipeline_colab.ipynb) sets them to the best M1 variant with --set.
+# The trained final_v1 used the best M1 variant, geo_photo + MixUp 0.2: scripts/run_remaining.py passed
+# --set data.augment=geo_photo --set data.mix=mixup --set data.mix_alpha=0.2, which overrides data.mix below.
 exp_id: final_v1
 owner: hasan
 method: combined
