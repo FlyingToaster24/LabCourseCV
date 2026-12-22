@@ -21,3 +21,6 @@ logs/
 *.tflite
 *.tfrecord
 tfdata_cache*
+
+# built by scripts/make_poster.py
+deliverables/poster/poster_A0.*

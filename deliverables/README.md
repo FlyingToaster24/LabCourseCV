@@ -7,6 +7,17 @@ over this file.
 Submission (course page): A0 poster as PDF + PPTX (template: Moodle "Poster Template.pptx"), and a video:
 MP4, no sound, max 120 s, ideally 2–3 slides. Upload by 22 Jan 23:59, poster session 29 Jan.
 
+## Poster
+
+`poster/poster_A0.pdf` and `poster/poster_A0.pptx` (A0 portrait, all text and charts editable). Both are built by
+`python scripts/make_poster.py`, which reads every result from `results/`. The two files are not in git; run the script to
+get them. Full author names go in the environment variable `POSTER_AUTHORS`. Changes made by hand in PowerPoint are lost when the script runs again, so stop using the script once you edit by hand.
+
+- When `latency_device_ms` of `qat_final` (int8, test) is filled in, the poster shows that time instead of the desktop time.
+- When `deploy/web/model.tflite` is the `qat_final` model, the demo sentence changes by itself.
+- Images: `python scripts/poster_assets.py`. Header tiles and their predictions come from `qat_final`; the four mistakes and
+  their counts come from `final_v1` INT8 (before quantization-aware training).
+
 ## Headline numbers (test set, 6,300 tiles)
 
 | | Baseline | M2 tuned | Final (M1 + M2) | Final pruned 50 % |
