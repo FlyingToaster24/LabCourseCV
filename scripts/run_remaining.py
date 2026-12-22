@@ -228,12 +228,16 @@ def stage_figures(a) -> None:
     run("-m", "src.plots", final, "--variant", "int8", "--split", "test")
     label = "Final model" if final == FINAL_NEW else "M2 tuned"
     run("-m", "src.failure_cases", final, "--variant", "int8", "--name", label)
+    if exists("qat_final", "model_int8.tflite"):  # the recommended model: its mistakes go on the poster
+        run("-m", "src.plots", "qat_final", "--variant", "int8", "--split", "test")
+        run("-m", "src.failure_cases", "qat_final", "--variant", "int8", "--name", "Final model, INT8 QAT")
     run("scripts/make_web_demo.py", final, "--name", f"{label}, full INT8")
     refresh_deliverables(final)
 
 
 def refresh_deliverables(final: str) -> None:
     d = REPO / "deliverables"
+    failures = "qat_final" if (REPO / "figures/qat_final/failure_cases_int8_test.png").exists() else final
     copies = {
         "figures/comparison/accuracy_vs_latency.png": "figures/09_accuracy_vs_latency_all_models.png",
         "figures/comparison/quantization.png": "figures/06_m3_quantization_variants_test.png",
@@ -241,9 +245,9 @@ def refresh_deliverables(final: str) -> None:
         "figures/comparison/robustness_m1.png": "figures/13_m1_augmentation_robustness.png",
         "figures/comparison/m1_augmentation.png": "figures/14_m1_augmentation_val.png",
         f"figures/{final}/curves.png": "figures/15_final_model_training_curves.png",
-        f"figures/{final}/failure_cases_int8_test.png": "figures/10_failure_cases_final_int8_test.png",
-        f"figures/{final}/confusion_int8_test.png": "figures/11_final_int8_confusion_test.png",
-        f"figures/{final}/top_confusions_int8_test.png": "figures/12_final_int8_top_confusions_test.png",
+        f"figures/{failures}/failure_cases_int8_test.png": "figures/10_failure_cases_final_int8_test.png",
+        f"figures/{failures}/confusion_int8_test.png": "figures/11_final_int8_confusion_test.png",
+        f"figures/{failures}/top_confusions_int8_test.png": "figures/12_final_int8_top_confusions_test.png",
         "figures/comparison/comparison_test.csv": "tables/comparison_test.csv",
         "results/results.csv": f"tables/results_snapshot_{time.strftime('%Y-%m-%d')}.csv",
         f"runs/{final}/model_int8.tflite": "models/final_int8.tflite",
