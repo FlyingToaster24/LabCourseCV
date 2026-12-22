@@ -8,6 +8,15 @@ over this file.
 Submission (course page): A0 poster as PDF + PPTX (template: Moodle "Poster Template.pptx"), and a video:
 MP4, no sound, max 120 s, ideally 2–3 slides. Upload by 22 Jan 23:59, poster session 29 Jan.
 
+## Poster
+
+`poster/poster_A0.pdf` and `poster/poster_A0.pptx` (A0 portrait, all text and charts editable). Both are built by
+`python scripts/make_poster.py`, which reads every result from `results/`. Texts and authors are in
+that script. Changes made by hand in PowerPoint are lost when the script runs again, so stop using the script once you edit by hand.
+
+- When `latency_device_ms` of `qat_final` (int8, test) is filled in, the poster shows that time instead of the desktop time.
+- Images: `python scripts/poster_assets.py`. The header tiles, their predictions and the four mistakes all come from `qat_final` INT8.
+
 ## Headline numbers (test set, 6,300 tiles)
 
 | | Baseline | M2 tuned | Final (M1 + M2) | Final pruned 50 % |
