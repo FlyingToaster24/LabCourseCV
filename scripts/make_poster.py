@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import csv
 import filecmp
-import os
 import re
 import shutil
 import subprocess
@@ -34,8 +33,7 @@ ASSETS = OUT / "assets"
 # ------------------------------------------------------------------ settings
 
 TITLE = ["Sorting aerial images on board", "with a 2.8 MB model"]
-# Full names are not kept in this public repo: POSTER_AUTHORS="Name One, Name Two" python scripts/make_poster.py
-AUTHORS = os.environ.get("POSTER_AUTHORS", "Alper, Hasan, Denis, Kevin")
+AUTHORS = "Alper, Hasan, Denis, Kevin"
 AFFILIATION = [
     "Lab Course Mobile Computer Vision, winter 2026/27",
     "Technical University of Munich, Department of Aerospace and Geodesy",
@@ -92,6 +90,11 @@ def top1(exp_id, variant, split="test"):
 
 def degraded(exp_id, variant):
     v = result(exp_id, variant, "acc_corruptions_mean", "robustness")
+    return None if v is None else 100 * v
+
+
+def ucmerced(exp_id, variant):
+    v = result(exp_id, variant, "acc_ucmerced", "robustness")
     return None if v is None else 100 * v
 
 
@@ -285,14 +288,17 @@ def intro(y):
             ("File size", "5 MB or less", f"{result(QAT, 'int8', 'size_mb'):.1f} MB"),
             time_row,
             ("Correct on degraded tiles (blur, noise, haze …)", "small loss", f"{degraded(QAT, 'int8'):.1f} %")]
+    if ucmerced(QAT, "int8"):
+        rows.append(("Correct on another dataset (UC Merced)", "small loss", f"{ucmerced(QAT, 'int8'):.1f} %"))
+    step, number = (20.5, 46) if len(rows) == 4 else (17, 40)
     text(x + 208, y + 19, 70, 10, "Target", size=SMALL, color=MUTED)
     text(x + w - 95, y + 19, 95, 10, "Our final model", size=SMALL, color=MUTED, align="r")
     for i, (what, target, got) in enumerate(rows):
-        yy = y + 29 + i * 20.5
+        yy = y + 29 + i * step
         rule(x, yy, x + w, yy)
-        text(x, yy, 205, 20.5, what, size=27, anchor="m")
-        text(x + 208, yy, 70, 20.5, target, size=27, color=MUTED, anchor="m")
-        text(x + w - 110, yy - 1.5, 110, 20.5, got, size=46, color=ORANGE, bold=True, align="r", anchor="m")
+        text(x, yy, 205, step, what, size=27, anchor="m")
+        text(x + 208, yy, 70, step, target, size=27, color=MUTED, anchor="m")
+        text(x + w - 110, yy - 1.5, 110, step, got, size=number, color=ORANGE, bold=True, align="r", anchor="m")
 
 
 # ------------------------------------------------------------------ the four methods
@@ -535,15 +541,18 @@ def recommendation(y):
     x = col_x(3)
     heading(x, y, COL + 4, "We choose the model trained for INT8", size=36)
     rerun = [100 * float(r["top1"]) for r in RESULTS if r["exp_id"] == "m1_geometric" and r["split"] == "val"]
-    open_tests = "Images from another dataset are" if result(QAT, "int8", "latency_device_ms") else \
-        "Speed on the target device and images from another dataset are"
+    open_tests = [name for name, done in (("speed on the target device", result(QAT, "int8", "latency_device_ms")),
+                                          ("images from another dataset", ucmerced(QAT, "int8"))) if not done]
+    open_text = f" Still to be tested: {' and '.join(open_tests)}." if open_tests else ""
+    abroad = (f" On UC Merced, a US dataset it never saw, it gets **{ucmerced(QAT, 'int8'):.1f} %**; the baseline gets "
+              f"{ucmerced(BASE, 'int8'):.1f} %.") if ucmerced(QAT, "int8") else ""
     demo_is_final = filecmp.cmp(ROOT / "deploy/web/model.tflite", ROOT / "runs" / QAT / "model_int8.tflite", shallow=False)
     demo = "This model" if demo_is_final else "The INT8 model before this training"
     text(x, y + 32, COL, 140, [
         f"It gets **{top1(QAT, 'int8'):.1f} %** right in 2.8 MB and does best on degraded tiles of all full INT8 models. "
-        f"Pruning only shrinks the download and scores {degraded(QAT, 'int8') - degraded(QAT_PRUNED, 'int8'):.1f} points lower there.",
-        f"**Keep in mind.** Small gaps may be chance: the one run we repeated moved by {max(rerun) - min(rerun):.1f} points. "
-        f"{open_tests} still to be tested.",
+        f"Pruning only shrinks the download and scores {degraded(QAT, 'int8') - degraded(QAT_PRUNED, 'int8'):.1f} points lower there.{abroad}",
+        f"**Keep in mind.** Small gaps may be chance: the one run we repeated moved by {max(rerun) - min(rerun):.1f} points."
+        f"{open_text}",
         f"**Demo.** {demo} also runs in a web browser. No image leaves the device."], after=7)
 
 
