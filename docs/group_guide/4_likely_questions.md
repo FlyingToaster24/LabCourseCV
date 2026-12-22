@@ -4,24 +4,24 @@ The name in brackets is the person who answers first. Everyone should still be a
 
 ## Scenario and dataset
 
-### 1. What problem does your model solve? (Owner: Alp)
+### 1. What problem does your model solve? (Owner: Yiğitalp)
 A small satellite or drone captures more image tiles than it can send down. Our model labels each tile on board with one of 45 scene types, so relevant scenes such as airports or harbours can be sent first. That is why the model must be small, fast and tolerant of bad images, not only accurate.
 
-### 2. Why did you choose NWPU-RESISC45? (Owner: Alp)
+### 2. Why did you choose NWPU-RESISC45? (Owner: Yiğitalp)
 It has 45 classes with 700 tiles each, so it is balanced and varied. The tiles are 256 x 256 RGB images from Google Earth, with a ground resolution of about 0.2 to 30 m per pixel. EuroSAT has only 10 classes and small tiles, so we expected less room to show an improvement there.
 
-### 3. How did you split the data? (Owner: Alp)
+### 3. How did you split the data? (Owner: Yiğitalp)
 We used 60 % for training, 20 % for validation and 20 % for testing: 18,900, 6,300 and 6,300 tiles. The split is random within each class with seed 42, and the file lists in `data/splits/` never change. It is our own split, not the published list, so comparisons with papers are only approximate.
 
-### 4. Could a random split make your results too optimistic? (Owner: Alp)
+### 4. Could a random split make your results too optimistic? (Owner: Yiğitalp)
 Yes, it could. We only checked that no file is in two splits. Two different files could still show neighbouring or similar places, and then the test would be easier than a new region. We did not test for this. The dataset files give us no coordinates for a split by region, so we tested on a second dataset instead: on UC Merced the recommended model gets 86.4 %, against 95.2 % on the same classes of our own test set. A search for near-duplicates across the splits would be the next step.
 
 ## Architecture and training
 
-### 5. How does MobileNetV2 work, in simple words? (Owner: Alp)
+### 5. How does MobileNetV2 work, in simple words? (Owner: Yiğitalp)
 A normal convolution looks at space and mixes channels in one expensive step. MobileNetV2 splits this into a cheap depthwise convolution, which looks at space per channel, and a 1x1 convolution, which mixes channels. Its blocks widen the channels, filter them, then narrow them again, with a shortcut between narrow ends where the shapes match. We add average pooling, dropout and a 45-class output layer, which gives about 2.3 million parameters.
 
-### 6. Why MobileNetV2 and not MobileNetV3 or EfficientNet-Lite? (Owner: Alp)
+### 6. Why MobileNetV2 and not MobileNetV3 or EfficientNet-Lite? (Owner: Yiğitalp)
 We did not yet know the target hardware, so we wanted the lowest risk. MobileNetV2 uses only standard operations that convert and quantize well. V3 adds squeeze-and-excite and hard-swish, which some accelerators support poorly. EfficientNet-Lite would also have been a good choice. We did not train either of them, so we cannot claim that MobileNetV2 is better.
 
 ### 7. Why 224 pixels? (Owner: Hasan)
@@ -54,19 +54,19 @@ Not properly. We ran AdamW with weight decay left at zero, which makes it the sa
 
 ## M3: quantization
 
-### 15. What is INT8 quantization? (Owner: Alp)
+### 15. What is INT8 quantization? (Owner: Yiğitalp)
 We store numbers with 8 bits instead of 32. A scale and a zero point map each range of real values onto 256 steps. The file shrinks from 9.1 MB to 2.8 MB. It is not exactly four times smaller because some values, such as the biases, need more bits, and the file also stores the network structure.
 
-### 16. Why is INT8 faster on your CPU? (Owner: Alp)
+### 16. Why is INT8 faster on your CPU? (Owner: Yiğitalp)
 One processor instruction can handle several 8-bit values where it handles fewer 32-bit values, and less data moves through memory. In our test the time fell from about 5.7 ms to 3.5 ms per tile. It is not automatic, because it needs fast INT8 routines for the chip. Our dynamic-range version, with INT8 weights but float activations between layers, was slower than FP32.
 
-### 17. What is the difference between PTQ and QAT? (Owner: Alp)
+### 17. What is the difference between PTQ and QAT? (Owner: Yiğitalp)
 Post-training quantization converts a finished model and uses 300 training images to measure the activation ranges. Quantization-aware training simulates the rounding during extra training, so the weights can adapt to it. We ran 3 extra epochs at a very small learning rate. On the final model, PTQ gave 93.08 % and QAT gave 93.90 %, compared with 94.21 % in FP32.
 
-### 18. How can QAT INT8 beat FP32 on the baseline? (Owner: Alp)
+### 18. How can QAT INT8 beat FP32 on the baseline? (Owner: Yiğitalp)
 Rounding does not make a model smarter. QAT adds three training epochs with a lower learning rate, and the baseline still had room to improve. That is why the baseline went from 91.10 % in FP32 to 92.92 % with QAT. A fair test would give the FP32 model the same three epochs without fake quantization, and we did not run that.
 
-### 19. Is QAT of the final model the same training recipe plus quantization? (Owner: Alp)
+### 19. Is QAT of the final model the same training recipe plus quantization? (Owner: Yiğitalp)
 Not exactly. `src/qat.py` keeps the flips, zoom and colour changes, but it does not apply MixUp. So the QAT result also includes a small change in training data, besides the extra epochs. We would add MixUp to the script and rerun it to separate the effects.
 
 ## M4: pruning
@@ -83,7 +83,7 @@ Pruning included 8 more epochs of fine-tuning, and that extra training probably 
 ## Benchmarking and statistics
 
 ### 23. How did you measure latency? (Owner: Kevin)
-We time one image at a time on one CPU thread, with 50 warm-up runs and then the median of 200 runs. For the final table, all models ran in seven alternating rounds in one session on Alp's desktop computer. We time only the model, not image loading or resizing. These numbers compare the models fairly, but they are not phone or satellite numbers.
+We time one image at a time on one CPU thread, with 50 warm-up runs and then the median of 200 runs. For the final table, all models ran in seven alternating rounds in one session on Yiğitalp's desktop computer. We time only the model, not image loading or resizing. These numbers compare the models fairly, but they are not phone or satellite numbers.
 
 ### 24. Why is latency the same for all your models? (Owner: Kevin)
 They all have the same architecture and input size, so they do the same number of operations. Training changes the values of the weights, not the amount of work. Only the number format changes the speed here, so there is one time for FP32 and another for INT8. To go faster, we would need a smaller input, a narrower network or real structured pruning.
@@ -113,10 +113,10 @@ The most common mistake is a palace called a church (18 of 140 palace tiles), th
 
 ## Deployment and recommendation
 
-### 32. Which model do you recommend, and why? (Owner: Alp)
+### 32. Which model do you recommend, and why? (Owner: Yiğitalp)
 We recommend `qat_final`. It reaches 93.90 % at 2.8 MB, takes about 3.5 ms on our desktop CPU, and has the best corruption average of our INT8 models. It was also the best of the seven models we tested on UC Merced. It meets our targets of at least 90 % accuracy and at most 5 MB, and the course limit of 20 MB. The FP32 model is 0.3 points higher, which is within the uncertainty, but its file is three times larger and it is also slower. The speed on the real device must still confirm this choice.
 
-### 33. What would change on a phone or a microcontroller? (Owner: Alp)
+### 33. What would change on a phone or a microcontroller? (Owner: Yiğitalp)
 On a phone, INT8 should run well, but the time depends on the chip, the browser or app, heat and background load, so we must measure it there. Our browser demo runs the recommended model, but we have not measured its time on a phone yet. On a small microcontroller, working memory is the main problem: one layer output in MobileNetV2 already needs about 1.2 MB at 224 pixels. We would use a smaller input and a narrower network there.
 
 ## Code

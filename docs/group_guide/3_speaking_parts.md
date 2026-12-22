@@ -2,23 +2,23 @@
 
 ## Running order
 
-The exam information on Moodle does not give a talk length. It only says that the exam is a poster session on Fri 29 Jan 2027, 14:00 to 16:00, in Ottobrunn. We therefore plan a pitch of about 6 minutes and a 60-second version. Ask Wejdene Mansour on 7 Jan whether there is a fixed format, and change the times below if there is.
+The exam information on Moodle does not give a talk length. It only says that the exam is a poster session on Fri 29 Jan 2027, 14:00 to 16:00, in Ottobrunn. We therefore plan a pitch of about 6 minutes and a 60-second version. Ask the course team on 7 Jan whether there is a fixed format, and change the times below if there is.
 
 | Speaker | Topic | Time | Point at |
 | --- | --- | --- | --- |
-| 1. Alp | Mission, dataset, baseline | 45 s | Example tiles in the header, then the table "What it had to reach, and what it does" |
+| 1. Yiğitalp | Mission, dataset, baseline | 45 s | Example tiles in the header, then the table "What it had to reach, and what it does" |
 | 2. Hasan | M2 tuning, combined recipe | 90 s | "Better training settings add 2.6 points", then the final model in "All models compared" |
 | 3. Denis | M1 augmentation, robustness | 90 s | "Varied training images make it sturdier", then "Haze costs little now, noise and motion blur still hurt" |
 | 4. Kevin | M4 pruning, how we measured | 90 s | "Half the weights can go, but speed stays the same", then "It confuses lookalikes" |
-| 5. Alp | M3 quantization, recommendation | 45 s | "INT8 is a third of the size and 1.6 times as fast", then "We choose the model trained for INT8" |
+| 5. Yiğitalp | M3 quantization, recommendation | 45 s | "INT8 is a third of the size and 1.6 times as fast", then "We choose the model trained for INT8" |
 
 We tell it in this order because each part raises the question that the next part answers: tuning makes the model better on clean tiles, augmentation makes it steadier on damaged ones, pruning and quantization try to make it cheaper, and the recommendation picks a winner.
 
-Alp speaks twice, but both turns together are as long as one turn of the others. The headings in the table are those of poster version 1 (22 December); check them against the printed version.
+Yiğitalp speaks twice, but both turns together are as long as one turn of the others. The headings in the table are those of poster version 1 (22 December); check them against the printed version.
 
 The scripts are a starting point. They fit the times at a normal speaking pace; if you speak slowly, 100 seconds is fine. Change the words until they sound like you, but keep the numbers and the cautious sentences. If an examiner interrupts, answer the question, then continue with your next sentence. Nobody needs to restart.
 
-## Alp, part 1: mission, dataset, baseline
+## Yiğitalp, part 1: mission, dataset, baseline
 
 ### Script
 
@@ -78,7 +78,7 @@ The compact baseline falls from about 90 percent on normal test tiles to about 7
 
 Augmentation helps here. During training we flip, turn and zoom the tiles, because a picture from above has no fixed top. We also change brightness, contrast and colour. And we sometimes blend two tiles together, which is called MixUp.
 
-With this, the final model in the same compact format gets about 76 percent on the damaged tiles. The version we recommend reaches 80. Alp will explain the difference.
+With this, the final model in the same compact format gets about 76 percent on the damaged tiles. The version we recommend reaches 80. Yiğitalp will explain the difference.
 
 The biggest gain is under haze. This makes sense, because haze lowers the contrast, and we trained with changing contrast. But strong motion blur and strong noise are still a problem. At the highest strength, the model is wrong more often than right.
 
@@ -116,7 +116,7 @@ One limit is important: we trained each setup once, so differences below about o
 
 ### Handover
 
-"Pruning did not make the model faster. Alp will show you what did."
+"Pruning did not make the model faster. Yiğitalp will show you what did."
 
 ### If you forget everything, say this
 
@@ -128,7 +128,7 @@ One limit is important: we trained each setup once, so differences below about o
 2. **How we time a model.** One image at a time, one thread, 50 warm-up runs, then the median of 200 runs. The first runs are slow, and the median ignores single slow runs. For the final table all models took turns for 7 rounds. See `src/benchmark_latency.py` and `scripts/latency_batch.py`.
 3. **How sure the numbers are.** With 6,300 test tiles, the sampling error alone is about plus or minus 0.6 points at 94 percent. Two training runs of one identical setup differed by more than one point on validation. Pruning also adds training epochs, so a small gain after pruning can come from the extra training.
 
-## Alp, part 2: quantization and recommendation
+## Yiğitalp, part 2: quantization and recommendation
 
 ### Script
 
@@ -170,10 +170,10 @@ Point at the example tiles, then at the INT8 panel, then at the damaged images.
 
 | Absent | Who covers | Why |
 | --- | --- | --- |
-| Alp | Hasan opens; Kevin closes with quantization and the recommendation | Hasan knows the training from the start; Kevin already explains size and speed |
-| Hasan | Alp, directly after the opening | The tuned recipe is a change to the baseline Alp has just introduced |
+| Yiğitalp | Hasan opens; Kevin closes with quantization and the recommendation | Hasan knows the training from the start; Kevin already explains size and speed |
+| Hasan | Yiğitalp, directly after the opening | The tuned recipe is a change to the baseline Yiğitalp has just introduced |
 | Denis | Hasan, directly after tuning | The final recipe already contains the augmentation |
-| Kevin | Alp, directly before quantization | Pruning and quantization both answer "can we make it cheaper?" |
+| Kevin | Yiğitalp, directly before quantization | Pruning and quantization both answer "can we make it cheaper?" |
 
 The person who covers uses the full script of the absent person if time allows. If time is short, they say the "if you forget everything" sentence, one limitation, and the handover. If two people are absent, the other two start with the 60-second version and then each explain two methods at the poster.
 
@@ -197,10 +197,10 @@ Stand at the poster, or at a printed A3 copy. Explain the part of the person in 
 
 | You | Explain the part of | Then swap to |
 | --- | --- | --- |
-| Alp | Denis (augmentation, robustness) | Hasan |
+| Yiğitalp | Denis (augmentation, robustness) | Hasan |
 | Hasan | Kevin (pruning, measurement) | Denis |
-| Denis | Alp (quantization, recommendation) | Kevin |
-| Kevin | Hasan (tuning, combined recipe) | Alp |
+| Denis | Yiğitalp (quantization, recommendation) | Kevin |
+| Kevin | Hasan (tuning, combined recipe) | Yiğitalp |
 
 You pass if all four answers are yes:
 

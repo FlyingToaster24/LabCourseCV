@@ -57,4 +57,4 @@ Say these before an examiner finds them.
 ## Agree on this together
 
 - [ ] Ask on 7 January whether the exam has a fixed talk length.
-- [ ] If you measure the time on a device, update Alp's part 2 and questions 32 and 33.
+- [ ] If you measure the time on a device, update Yiğitalp's part 2 and questions 32 and 33.
