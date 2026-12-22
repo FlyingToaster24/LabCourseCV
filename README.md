@@ -1,6 +1,6 @@
 # LabCourseCV: NWPU-RESISC45 scene classification on edge hardware
 
-TUM Lab Course Mobile Computer Vision (W26/27). Group: Alper, Hasan, Denis, Kevin.
+TUM Lab Course Mobile Computer Vision (W26/27). Group: Yiğitalp, Hasan, Denis, Kevin.
 Plan, owners and deadlines: `Mobile CV Lab Project Plan (NWPU-RESISC45).md` (export of the shared plan doc).
 
 Result: MobileNetV2 with augmentation, tuning and quantization-aware INT8 training (`qat_final`) reaches **93.90 %**

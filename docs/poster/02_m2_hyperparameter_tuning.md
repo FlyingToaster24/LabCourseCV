@@ -14,7 +14,7 @@
 
 [Short-run results](../../results/m2/validation_screen.csv) · [Full comparison](../../results/m2/full_batch32_20_epochs.csv) · [Selected configuration](../../configs/m2_best.yaml)
 
-## Review notes (Alp, 16 Dec) — do not put on the poster
+## Review notes (Yiğitalp, 16 Dec) — do not put on the poster
 
 - **AdamW was not actually tested.** The `adamw` and `adamw_cosine` rows in `validation_screen.csv` are identical to `control` and `cosine` down to the last digit, because `train.weight_decay` stayed at its default 0.0, which makes AdamW equal to Adam. Do not claim "Adam beat AdamW". Re-run with e.g. `--set train.optimizer=adamw --set train.weight_decay=1e-4` if we want that comparison.
 - **The SGD run failed** (1.95% top-1, below the 2.2% chance level for 45 classes). Treat it as a broken run, not as "SGD is bad".
