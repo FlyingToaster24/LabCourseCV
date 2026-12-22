@@ -1,4 +1,4 @@
-# Poster section: Comparison, failure cases, recommendation (numbers from results.csv after the 18 Dec pipeline run)
+# Poster section: Comparison, failure cases, recommendation (numbers from results.csv after the 18 Dec pipeline run; UC Merced and failure cases 22 Dec)
 
 ## Comparison (test set, 6,300 tiles)
 
@@ -31,28 +31,27 @@ Mean corrupted = mean accuracy over 7 corruptions x 3 severities on the 2,250-ti
 
 Figure: `figures/comparison/accuracy_vs_latency.png` (deliverables `09_accuracy_vs_latency_all_models.png`)
 
-## Failure cases (final model, INT8 PTQ, test set)
+## Failure cases (recommended model `qat_final`, INT8 QAT, test set)
 
-The tiles were analysed on the PTQ version of the final model, not on the recommended QAT version.
+384 of 6,300 test tiles are wrong. The most frequent mistakes:
 
 | True class | Predicted | Tiles | Reverse direction |
 | --- | --- | --- | --- |
-| church | palace | 14 of 140 | 13 |
-| palace | church | 13 of 140 | 14 |
-| commercial_area | church | 11 of 140 | 7 |
-| wetland | lake | 9 of 140 | 5 |
-| forest | meadow | 8 of 140 | 2 |
+| palace | church | 18 of 140 | 10 |
+| railway_station | railway | 17 of 140 | 4 |
+| church | palace | 10 of 140 | 18 |
+| commercial_area | church | 9 of 140 | 6 |
+| desert | mountain | 8 of 140 | 3 |
 
-- The errors are between classes that look alike from above: large ornate buildings (church / palace, and city blocks
-  with a dome), open water in a marsh (wetland / lake), and dense green texture (forest / meadow).
-- Church / palace is confused in both directions almost equally: from above the two classes are hardly separable
-  without context.
-- The model can be very confident when it is wrong: the four most confident mistakes are 91–94 % sure for
-  church → palace and 87–97 % sure for palace → church. A confidence threshold would not catch these.
-- A threshold does catch many other errors, at a price. On the baseline INT8 model (the test predictions we have in
-  git), sending every tile below 90 % confidence to a person catches 70 % of the errors but flags 15 % of all tiles.
+- The errors are between classes that look alike from above: large ornate buildings (church / palace), and tracks
+  with or without a station building (railway station / railway).
+- Church / palace is confused in both directions: from above the two classes are hardly separable without context.
+- The model can be very confident when it is wrong: the four most confident mistakes are 91–99 % sure for
+  palace → church and 96–99 % sure for railway station → railway. A confidence threshold would not catch these.
+- A threshold does catch most other errors, at a price: sending every tile below 90 % confidence to a person catches
+  78 % of the errors but flags 14 % of all tiles. The tiles that are kept are then 98.5 % correct.
 
-Figures: `figures/final_v1/failure_cases_int8_test.png`, `confusion_int8_test.png`, `top_confusions_int8_test.png`
+Figures: `figures/qat_final/failure_cases_int8_test.png`, `confusion_int8_test.png`, `top_confusions_int8_test.png`
 (deliverables `10_failure_cases_final_int8_test.png`, `11_final_int8_confusion_test.png`,
 `12_final_int8_top_confusions_test.png`)
 
@@ -66,7 +65,7 @@ Figures: `figures/final_v1/failure_cases_int8_test.png`, `confusion_int8_test.pn
 | Accuracy | ≥ 90 % top-1 on the test set | 93.90 % | yes |
 | Latency | real time on the device | 3.5 ms per tile on a desktop CPU, 1 thread | open until the device is measured |
 | Robustness | small drop under corruptions | 94.7 % clean → 80.0 % on average | partly: weak under strong blur and noise |
-| Other region or sensor | small drop on UC Merced | not measured yet | open |
+| Other region or sensor | small drop on UC Merced | 86.4 % on 19 shared classes (INT8 baseline 73.6 %) | partly: 8.8 points below the same classes on NWPU |
 
 Why this model:
 
@@ -80,6 +79,7 @@ Why this model:
 Limitations:
 
 - No latency on the deployment device yet.
+- On UC Merced, dense residential (33 %) and river (40 %) fail often.
 - One training run per model. Differences below about 1.4 points can be chance.
 - Strong motion blur (38.0 %) and strong sensor noise (40.6 %) remain weak spots. Training with blur and noise is the
   next step we would take.

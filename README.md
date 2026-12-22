@@ -113,7 +113,8 @@ python -m src.failure_cases <exp_id> --variant int8 --name "Final model"   # mis
 - The whole chain (M1 sweep, final model, pruning, QAT, robustness, latency, figures) ran on 18 Dec with
   `python scripts/run_remaining.py` (setup: `docs/TRAINING_ON_GPU_DESKTOP.md`); `notebooks/final_pipeline_colab.ipynb`
   is the Colab version. Configs: `configs/m1_*.yaml`, `m2_best.yaml`, `final_v1.yaml`, `qat.yaml`.
-- UC Merced without a local setup: `notebooks/ucmerced_colab.ipynb` (Colab, CPU is enough).
+- UC Merced was run on 22 Dec for seven models (`results/robustness/ucmerced_per_class.csv`). To repeat it without a
+  local setup: `notebooks/ucmerced_colab.ipynb` (Colab, CPU is enough).
 
 ## On a phone or in the browser
 

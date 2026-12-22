@@ -21,3 +21,4 @@ haze,3,0.6,0.5404,38.31
 downsample,1,2,0.8529,7.07
 downsample,2,3,0.6889,23.47
 downsample,3,4,0.4840,43.96
+ucmerced,0,"1900 tiles, 19 classes",0.7653,

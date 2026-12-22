@@ -2,25 +2,24 @@
 
 ## Current state, 22 Dec 2026
 
-All training, compression and robustness runs are done. Recommended model: **`qat_final`** (final model, quantization-aware
-INT8): 93.90 % test, 2.8 MB, 80.0 % under corruptions, 3.5 ms on a desktop CPU. Poster texts, READMEs and the plan
+All training, compression and robustness runs are done, including UC Merced (22 Dec). Recommended model: **`qat_final`** (final model, quantization-aware
+INT8): 93.90 % test, 2.8 MB, 80.0 % under corruptions, 86.4 % on UC Merced, 3.5 ms on a desktop CPU. Poster texts, READMEs and the plan
 use the 18 Dec numbers.
 
 | Open | Owner (plan) | Due | What it needs |
 | --- | --- | --- | --- |
 | Tell the chair which device we deploy on | Alper | before 7 Jan | One message, if not sent yet. Browser or own phone is allowed |
-| On-device latency and accuracy check | Kevin with Alper | 12 Jan | One phone: `python deploy/web/serve.py`, open `/benchmark/`, press Start, copy the result; then `python scripts/log_device_result.py result.json` and `python -m src.plot_compare` |
-| UC Merced domain-shift test | Denis | 7 Jan | Run `notebooks/ucmerced_colab.ipynb` in Colab (CPU is enough) and add the rows to results.csv |
+| On-device latency and accuracy check | Kevin with Alper | 12 Jan | Skipped for now (22 Dec), so not measured. If the group wants it: one phone: `python deploy/web/serve.py`, open `/benchmark/`, press Start, copy the result; then `python scripts/log_device_result.py result.json` and `python -m src.plot_compare` |
 | Poster (A0, PDF + PPTX) | Denis | v1 10 Jan, v2 17 Jan | In progress; texts in `docs/poster/`, figures in `deliverables/figures/`. Feedback at the lab session on 14 Jan |
 | Video (MP4, no sound, max 120 s) | Kevin | 17 Jan | In progress |
-| Confirm the recommendation | Alper | 13 Jan | Text in `docs/poster/05_comparison_and_failures.md`; add the device latency and UC Merced |
+| Confirm the recommendation | Alper | 13 Jan | Text in `docs/poster/05_comparison_and_failures.md`; add the device latency |
 | Check every number against results.csv | Kevin | 19 Jan | Finished poster and video |
 | Upload one .zip with poster and video to Moodle | Alper | 21 Jan (deadline 22 Jan 23:59) | One person per group |
 | Rehearse; everyone can explain all four methods | All | 27 Jan | Poster session 29 Jan, 14:00, Ottobrunn |
 
 Know before presenting: every model was trained once. `m1_geometric` was trained twice with the same config and gave
 90.81 % and 92.22 % (validation), so differences below about 1.4 points can be chance. The failure-case figures show
-the PTQ version of the final model, not `qat_final`. 30 % sparsity
+`qat_final` since 22 Dec; those of the PTQ version stay in `figures/final_v1/`. 30 % sparsity
 scored higher than the chosen 50 % on validation (92.27 % vs 91.44 % INT8), but its gzipped file is larger (2.01 vs
 1.70 MB).
 

@@ -1,4 +1,4 @@
-# Poster section: Robustness and domain shift (numbers from the 16 and 18 Dec runs)
+# Poster section: Robustness and domain shift (numbers from the 16, 18 and 22 Dec runs)
 
 Test: 2,250 test tiles (50 per class, fixed), 7 corruptions x 3 severities, identical images for every model
 (`src/robustness.py`, results in `results/robustness/`). Top-1 accuracy in %, mean over the 3 severities.
@@ -29,9 +29,30 @@ Test: 2,250 test tiles (50 per class, fixed), 7 corruptions x 3 severities, iden
   40.6 % under sensor noise. Noise got worse with our augmentation (M2 → final, FP32: 73.9 → 69.8 %); no variant
   was trained with noise or blur.
 
-**UC Merced (real domain shift: other region and sensor, 19 shared classes): not measured yet.** The code is in
-`src/robustness.py`; `notebooks/ucmerced_colab.ipynb` runs it. Until then, the poster must not claim a result for
-imagery from another region.
+## Real domain shift: UC Merced (measured 22 Dec)
+
+1,900 aerial tiles from another dataset (0.3 m per pixel, USA), 19 classes that also exist in NWPU. The models were not
+retrained; a prediction counts only if it is the matching class out of all 45. "Same classes on NWPU" is the accuracy
+on the 2,660 NWPU test tiles of these 19 classes, so the last column is the real loss.
+
+| Model | Same classes on NWPU | UC Merced | Loss (points) |
+| --- | --- | --- | --- |
+| Baseline FP32 | 92.6 | 75.9 | 16.6 |
+| Baseline INT8 (PTQ) | 91.6 | 73.6 | 18.0 |
+| M2 tuned FP32 | – | 79.7 | – |
+| M4 pruned 50 % INT8 (PTQ) | – | 76.5 | – |
+| Final INT8 (PTQ) | 94.4 | 84.4 | 10.0 |
+| Final pruned 50 % INT8 (PTQ) | – | 83.3 | – |
+| **Final INT8 (QAT)** | 95.2 | **86.4** | 8.8 |
+
+- **The recommended model loses half as much as the INT8 baseline** (8.8 against 18.0 points) on imagery it was never
+  trained on, and is 12.8 points better there. On the NWPU test set the gap between the two is only 3.7 points.
+- **Two classes cause most of the loss:** dense residential (33 % correct, 22 of 100 tiles called medium residential)
+  and river (40 %, 21 of 100 called wetland). Airplane, chaparral and parking lot are 100 % correct.
+- Dense and medium residential have no sharp border, so part of this may be the two datasets drawing the line
+  differently. We did not check this.
+
+Per class: `results/robustness/ucmerced_per_class.csv`. Reproduce with `notebooks/ucmerced_colab.ipynb`.
 
 Figures: `figures/comparison/robustness.png` (deliverables `08_robustness_accuracy_per_corruption.png`),
 `figures/comparison/corruption_examples.png` (deliverables `07_robustness_corruption_examples.png`)

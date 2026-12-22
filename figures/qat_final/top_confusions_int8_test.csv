@@ -1,0 +1,16 @@
+true_class,predicted_class,count,share_of_true_class
+palace,church,18,0.1286
+railway_station,railway,17,0.1214
+church,palace,10,0.0714
+commercial_area,church,9,0.0643
+desert,mountain,8,0.0571
+industrial_area,railway_station,8,0.0571
+basketball_court,tennis_court,7,0.0500
+palace,commercial_area,6,0.0429
+medium_residential,dense_residential,6,0.0429
+forest,meadow,6,0.0429
+church,commercial_area,6,0.0429
+rectangular_farmland,terrace,6,0.0429
+lake,wetland,6,0.0429
+ground_track_field,stadium,5,0.0357
+terrace,rectangular_farmland,5,0.0357

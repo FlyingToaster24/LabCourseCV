@@ -1,7 +1,8 @@
 # Deliverables for the poster and the video (results of 18 Dec 2026, texts of 22 Dec)
 
-Everything here is a snapshot made from `results/results.csv` after the full pipeline run on 18 Dec. If numbers
-change later (device latency, UC Merced), re-run the commands in the repo README and copy the figures again; **the CSV wins**
+Everything here is a snapshot made from `results/results.csv` after the full pipeline run on 18 Dec; UC Merced and
+the failure cases were added on 22 Dec. If numbers
+change later (device latency), re-run the commands in the repo README and copy the figures again; **the CSV wins**
 over this file.
 
 Submission (course page): A0 poster as PDF + PPTX (template: Moodle "Poster Template.pptx"), and a video:
@@ -22,7 +23,7 @@ Latency: TFLite, batch 1, 1 thread, median of 7 interleaved rounds, every model 
 (Alp's desktop CPU, 18 Dec). All models share the MobileNetV2 architecture, so the latency only depends on FP32 vs
 INT8, not on the training recipe.
 
-**Recommendation: final model + quantization-aware INT8 (`qat_final`)**: 93.90 %, 2.8 MB, 80.0 % under corruptions.
+**Recommendation: final model + quantization-aware INT8 (`qat_final`)**: 93.90 %, 2.8 MB, 80.0 % under corruptions, 86.4 % on UC Merced.
 It meets the size and accuracy targets and is the most robust INT8 model we have. The 3.5 ms are from a desktop CPU;
 the latency target stays open until the device is measured. Full text: `poster_text/05_comparison_and_failures.md`.
 
@@ -39,7 +40,7 @@ the latency target stays open until the device is measured. Full text: `poster_t
 | `figures/07_robustness_corruption_examples.png` | Robustness | What the 7 corruptions look like |
 | `figures/08_robustness_accuracy_per_corruption.png` | Robustness | Strong motion blur and strong sensor noise are the weak spots |
 | `figures/09_accuracy_vs_latency_all_models.png` | Comparison / recommendation | The trade-off plot (bubble = size) |
-| `figures/10_failure_cases_final_int8_test.png` | Failure cases | Final model, PTQ version. Church/palace both ways, commercial area/church, wetland/lake, forest/meadow; some mistakes are made with over 90 % confidence |
+| `figures/10_failure_cases_final_int8_test.png` | Failure cases | Recommended model (`qat_final`). Palace/church both ways, railway station/railway, commercial area/church, desert/mountain; some mistakes are made with over 90 % confidence |
 | `figures/11_final_int8_confusion_test.png`, `12_final_int8_top_confusions_test.png` | Failure cases (backup) | Full confusion matrix, top pairs |
 | `figures/13_m1_augmentation_robustness.png` | M1 / robustness | Augmentation buys robustness more than clean accuracy |
 | `figures/15_final_model_training_curves.png` | Final model | Training curves of the combined model |
@@ -59,9 +60,9 @@ Identical to `docs/poster/`; all on the 18 Dec numbers. The image and link paths
 ## Tables → `tables/`
 
 `comparison_test.csv` (every model and variant), `robustness_all_settings.csv` (every corruption and severity),
-`pruning_sweep_val.csv`, `m2_validation_screen.csv`, `results_snapshot_2026-12-18.csv` (full results.csv after the
-final pipeline run). Older: `failure_pairs_m2_int8_test.csv`, `results_snapshot_2026-12-16.csv`. The failure pairs
-of the final model are in `figures/final_v1/failure_pairs_int8_test.csv`.
+`ucmerced_per_class.csv` (domain shift, per class), `failure_pairs_final_int8_test.csv` (`qat_final`),
+`pruning_sweep_val.csv`, `m2_validation_screen.csv`, `results_snapshot_2026-12-22.csv` (full results.csv). Older:
+`failure_pairs_m2_int8_test.csv`, `results_snapshot_2026-12-16.csv`, `results_snapshot_2026-12-18.csv`.
 
 ## Models → `models/` (not in git, local copy only)
 

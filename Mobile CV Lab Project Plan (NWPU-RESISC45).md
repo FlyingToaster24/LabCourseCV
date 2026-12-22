@@ -195,13 +195,13 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 
 ### Step 4: Benchmark and analyze
 
-- [x] Robustness suite in `src/robustness.py`: corruptions + UC Merced class mapping · Denis · Wed 2 Dec · *16 Dec (Alp), UC Merced mapping included; UC Merced run still needs the dataset*
+- [x] Robustness suite in `src/robustness.py`: corruptions + UC Merced class mapping · Denis · Wed 2 Dec · *16 Dec (Alp), UC Merced mapping included; UC Merced run 22 Dec*
 - [x] Robustness results for baseline v1 · Denis · Thu 3 Dec · *16 Dec*
-- [x] Robustness results for each method's best model · each owner, collected by Denis · Tue 15 Dec · *18 Dec: M1 variants and final models added; UC Merced run open (notebooks/ucmerced_colab.ipynb)*
+- [x] Robustness results for each method's best model · each owner, collected by Denis · Tue 15 Dec · *18 Dec: M1 variants and final models added; UC Merced added 22 Dec (seven models)*
 - [x] Comparison table and accuracy vs PC-latency plot (bubble = size) for all variants · Kevin · Wed 23 Dec · *16 Dec, src/plot_compare.py; redrawn automatically after the final runs*
 - [x] Robustness results for the deployment candidates · Denis · Thu 7 Jan · *18 Dec (PC/TFLite): final_v1 FP32/INT8, prune_final_s50 INT8, all QAT models; on-device check still open*
 - [ ] Update table and plot with on-device latency · Kevin · Tue 12 Jan · *22 Dec: deploy/web/benchmark/ measures it on a phone; needs one run*
-- [x] Failure-case analysis: confusion matrix of the final model, most confused class pairs, example misclassified tiles · Kevin · Tue 12 Jan · *18 Dec: redrawn for final_v1 INT8 (figures/final_v1/); poster text 05 updated 20 Dec*
+- [x] Failure-case analysis: confusion matrix of the final model, most confused class pairs, example misclassified tiles · Kevin · Tue 12 Jan · *18 Dec: final_v1 INT8; 22 Dec: redrawn for the recommended qat_final (figures/qat_final/), poster text 05 updated*
 
 ### Step 5: Deploy
 
@@ -215,7 +215,7 @@ Each task has one owner and a due date; tick it off when done. Format: task · o
 
 - [ ] Own poster section (text + figures) in `Poster Template.pptx` · All · Wed 6 Jan
 - [ ] Assemble poster v1 (A0) · Denis · Sun 10 Jan
-- [ ] Final recommendation: chosen model vs mission requirements, trade-offs, limitations · Alper · Wed 13 Jan · *22 Dec: text written (docs/poster/05), Alper to confirm; device latency and UC Merced missing*
+- [ ] Final recommendation: chosen model vs mission requirements, trade-offs, limitations · Alper · Wed 13 Jan · *22 Dec: text written (docs/poster/05), Alper to confirm; device latency missing*
 - [ ] Feedback on poster v1 at the lab session · All · Thu 14 Jan
 - [ ] Poster v2 · Denis · Sun 17 Jan
 - [ ] Video v1: 2 to 3 slides, MP4, no sound, 120 s max · Kevin · Sun 17 Jan
