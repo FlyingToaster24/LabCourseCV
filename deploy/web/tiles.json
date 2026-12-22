@@ -57,13 +57,13 @@
 "file": "tiles/airport_032.jpg",
 "label": 1,
 "pc_pred": 1,
-"pc_conf": 0.953
+"pc_conf": 0.996
 },
 {
 "file": "tiles/baseball_diamond_053.jpg",
 "label": 2,
 "pc_pred": 2,
-"pc_conf": 0.82
+"pc_conf": 0.996
 },
 {
 "file": "tiles/basketball_court_027.jpg",
@@ -80,92 +80,92 @@
 {
 "file": "tiles/bridge_009.jpg",
 "label": 5,
-"pc_pred": 5,
-"pc_conf": 0.676
+"pc_pred": 14,
+"pc_conf": 0.688
 },
 {
 "file": "tiles/chaparral_032.jpg",
 "label": 6,
 "pc_pred": 6,
-"pc_conf": 0.953
+"pc_conf": 0.996
 },
 {
 "file": "tiles/church_010.jpg",
 "label": 7,
 "pc_pred": 7,
-"pc_conf": 0.988
+"pc_conf": 0.992
 },
 {
 "file": "tiles/circular_farmland_007.jpg",
 "label": 8,
 "pc_pred": 8,
-"pc_conf": 0.922
+"pc_conf": 0.996
 },
 {
 "file": "tiles/cloud_019.jpg",
 "label": 9,
 "pc_pred": 9,
-"pc_conf": 0.961
+"pc_conf": 0.996
 },
 {
 "file": "tiles/commercial_area_001.jpg",
 "label": 10,
 "pc_pred": 27,
-"pc_conf": 0.457
+"pc_conf": 0.52
 },
 {
 "file": "tiles/dense_residential_002.jpg",
 "label": 11,
 "pc_pred": 11,
-"pc_conf": 0.98
+"pc_conf": 0.996
 },
 {
 "file": "tiles/desert_021.jpg",
 "label": 12,
 "pc_pred": 12,
-"pc_conf": 0.961
+"pc_conf": 0.996
 },
 {
 "file": "tiles/forest_006.jpg",
 "label": 13,
-"pc_pred": 20,
-"pc_conf": 0.402
+"pc_pred": 13,
+"pc_conf": 0.5
 },
 {
 "file": "tiles/freeway_006.jpg",
 "label": 14,
 "pc_pred": 14,
-"pc_conf": 0.973
+"pc_conf": 0.996
 },
 {
 "file": "tiles/golf_course_014.jpg",
 "label": 15,
 "pc_pred": 15,
-"pc_conf": 0.887
+"pc_conf": 0.984
 },
 {
 "file": "tiles/ground_track_field_006.jpg",
 "label": 16,
 "pc_pred": 16,
-"pc_conf": 0.48
+"pc_conf": 0.598
 },
 {
 "file": "tiles/harbor_025.jpg",
 "label": 17,
 "pc_pred": 17,
-"pc_conf": 0.988
+"pc_conf": 0.996
 },
 {
 "file": "tiles/industrial_area_011.jpg",
 "label": 18,
 "pc_pred": 18,
-"pc_conf": 0.988
+"pc_conf": 0.996
 },
 {
 "file": "tiles/intersection_001.jpg",
 "label": 19,
 "pc_pred": 19,
-"pc_conf": 0.992
+"pc_conf": 0.996
 },
 {
 "file": "tiles/island_027.jpg",
@@ -177,97 +177,97 @@
 "file": "tiles/lake_004.jpg",
 "label": 21,
 "pc_pred": 21,
-"pc_conf": 0.941
+"pc_conf": 0.992
 },
 {
 "file": "tiles/meadow_013.jpg",
 "label": 22,
 "pc_pred": 22,
-"pc_conf": 0.957
+"pc_conf": 0.996
 },
 {
 "file": "tiles/medium_residential_012.jpg",
 "label": 23,
 "pc_pred": 23,
-"pc_conf": 0.973
+"pc_conf": 0.988
 },
 {
 "file": "tiles/mobile_home_park_018.jpg",
 "label": 24,
 "pc_pred": 24,
-"pc_conf": 0.984
+"pc_conf": 0.996
 },
 {
 "file": "tiles/mountain_018.jpg",
 "label": 25,
 "pc_pred": 25,
-"pc_conf": 0.957
+"pc_conf": 0.996
 },
 {
 "file": "tiles/overpass_069.jpg",
 "label": 26,
 "pc_pred": 26,
-"pc_conf": 0.77
+"pc_conf": 0.953
 },
 {
 "file": "tiles/palace_010.jpg",
 "label": 27,
-"pc_pred": 7,
-"pc_conf": 0.504
+"pc_pred": 27,
+"pc_conf": 0.707
 },
 {
 "file": "tiles/parking_lot_008.jpg",
 "label": 28,
 "pc_pred": 28,
-"pc_conf": 0.984
+"pc_conf": 0.996
 },
 {
 "file": "tiles/railway_002.jpg",
 "label": 29,
 "pc_pred": 29,
-"pc_conf": 0.98
+"pc_conf": 0.996
 },
 {
 "file": "tiles/railway_station_044.jpg",
 "label": 30,
 "pc_pred": 30,
-"pc_conf": 0.758
+"pc_conf": 0.98
 },
 {
 "file": "tiles/rectangular_farmland_027.jpg",
 "label": 31,
 "pc_pred": 42,
-"pc_conf": 0.375
+"pc_conf": 0.613
 },
 {
 "file": "tiles/river_004.jpg",
 "label": 32,
 "pc_pred": 32,
-"pc_conf": 0.969
+"pc_conf": 0.996
 },
 {
 "file": "tiles/roundabout_002.jpg",
 "label": 33,
 "pc_pred": 33,
-"pc_conf": 0.977
+"pc_conf": 0.992
 },
 {
 "file": "tiles/runway_040.jpg",
 "label": 34,
 "pc_pred": 34,
-"pc_conf": 0.906
+"pc_conf": 0.996
 },
 {
 "file": "tiles/sea_ice_019.jpg",
 "label": 35,
 "pc_pred": 35,
-"pc_conf": 0.98
+"pc_conf": 0.996
 },
 {
 "file": "tiles/ship_049.jpg",
 "label": 36,
 "pc_pred": 36,
-"pc_conf": 0.938
+"pc_conf": 0.887
 },
 {
 "file": "tiles/snowberg_016.jpg",
@@ -278,47 +278,47 @@
 {
 "file": "tiles/sparse_residential_024.jpg",
 "label": 38,
-"pc_pred": 23,
-"pc_conf": 0.34
+"pc_pred": 41,
+"pc_conf": 0.383
 },
 {
 "file": "tiles/stadium_005.jpg",
 "label": 39,
 "pc_pred": 39,
-"pc_conf": 0.957
+"pc_conf": 0.996
 },
 {
 "file": "tiles/storage_tank_002.jpg",
 "label": 40,
 "pc_pred": 40,
-"pc_conf": 0.969
+"pc_conf": 0.996
 },
 {
 "file": "tiles/tennis_court_014.jpg",
 "label": 41,
 "pc_pred": 41,
-"pc_conf": 0.992
+"pc_conf": 0.996
 },
 {
 "file": "tiles/terrace_014.jpg",
 "label": 42,
 "pc_pred": 42,
-"pc_conf": 0.484
+"pc_conf": 0.922
 },
 {
 "file": "tiles/thermal_power_station_013.jpg",
 "label": 43,
-"pc_pred": 43,
-"pc_conf": 0.75
+"pc_pred": 40,
+"pc_conf": 0.609
 },
 {
 "file": "tiles/wetland_008.jpg",
 "label": 44,
 "pc_pred": 44,
-"pc_conf": 0.824
+"pc_conf": 0.992
 }
 ],
-"model": "Final model, full INT8 (2.8 MB)",
+"model": "Final model, quantization-aware INT8 (2.8 MB)",
 "pc_correct": 40,
-"exp_id": "final_v1"
+"exp_id": "qat_final"
 }
