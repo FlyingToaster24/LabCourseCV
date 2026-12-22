@@ -1,14 +1,35 @@
-# Poster section: M4 Pruning (draft; Kevin's bullets from docs/HANDOVER.md, numbers checked against results.csv 16 Dec)
+# Poster section: M4 Pruning (numbers from results.csv after the 18 Dec pipeline run)
 
-- Magnitude pruning (TF-MOT, polynomial schedule over 60 % of 8 fine-tuning epochs) of all conv/dense kernels of baseline_v1.
-- Up to 50 % sparsity costs nothing: **91.3 % INT8 test accuracy** (baseline 90.2 %) with a **25 % smaller gzipped
-  file** (1.70 vs 2.27 MB). The small gain comes from the extra fine-tuning epochs, not from pruning itself.
-- Accuracy collapses past 70 % sparsity (75 % at 80 %).
-- Plain sparsity does not make inference faster: the dense TFLite file runs at the same speed (3.7 ms INT8 for both).
+Setup: magnitude pruning (TF-MOT, polynomial schedule over 60 % of 8 fine-tuning epochs, LR 5e-5) of all conv/dense
+kernels. Sweep on baseline_v1 (standard policy and XNNPACK policy, 30/50/70/80 % sparsity, validation set), then the
+best setting (standard, 50 %) applied to the combined final model.
+
+## Sweep on the baseline (validation set, figure `figures/pruning/pruning_val.png`)
+
+- Up to 50 % sparsity costs nothing on the baseline: 91.4 % INT8 val (baseline 90.1 %); on the test set 91.27 % INT8
+  vs 90.22 %. The small gain most likely comes from the extra fine-tuning epochs, not from pruning.
+- Accuracy collapses past 70 % sparsity (71 % INT8 at 80 %).
+- Plain sparsity does not make inference faster: the dense TFLite file runs at the same speed.
 - The XNNPACK policy (only 1x1 convs, sparse TFLite) speeds up FP32 inference by 18 % at 70 % and 37 % at 80 %
   sparsity, but costs accuracy, gives no speed-up for INT8 (XNNPACK's sparse kernels are float only), and its sparse
   INT8 files are larger.
-- New 16 Dec: the pruned INT8 model is the **least robust** model we tested (67.6 % mean corrupted accuracy vs 71.6 %
-  for the unpruned INT8 baseline), mostly under blur and coarser resolution.
+- Note: the sweep latencies in this figure were all timed on one machine in one session (Kevin's MacBook Air, Linux
+  VM), not on the machine of the comparison table. Compare them only with each other.
 
-Figure: `figures/pruning/pruning_val.png`
+## Pruning the final model (test set, `prune_final_s50`; FP32 = TFLite FP32 file)
+
+| Model | FP32 top-1 | INT8 top-1 | INT8 file (gzipped) | Mean corrupted (INT8) |
+| --- | --- | --- | --- | --- |
+| Final model | 94.21 % | 93.08 % (PTQ) / 93.90 % (QAT) | 2.8 MB (2.26 / 2.25) | 76.2 % / 80.0 % |
+| Final pruned 50 % | 92.97 % | 92.73 % (PTQ) / 93.49 % (QAT) | 2.8 MB (1.70 / 1.69) | 76.1 % / 78.4 % |
+
+- On the stronger final model pruning is **not free**: it costs **1.2 points** in FP32 (94.21 → 92.97 %), but only
+  **0.35 points** after full INT8 quantization (93.08 → 92.73 %) and 0.4 points with QAT (93.90 → 93.49 %).
+- The gzipped file shrinks by **25 %** (2.26 → 1.70 MB). The raw .tflite file and the latency stay the same
+  (2.8 MB, 3.5 ms INT8), because TFLite stores and runs the zeros densely.
+- Robustness: with PTQ the pruned model is as robust as the unpruned one (76.1 vs 76.2 % mean corrupted accuracy);
+  with QAT it is 1.6 points less robust (78.4 vs 80.0 %), mostly under noise.
+- Takeaway: pruning only pays off when storage or download size (gzipped) is the bottleneck. For our mission the
+  dense INT8 model already fits easily (≤ 5 MB), so pruning is a trade-off, not a win.
+
+Figures: `figures/pruning/pruning_val.png` (deliverables `05_m4_pruning_sweep_val.png`)

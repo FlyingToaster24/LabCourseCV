@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-device model benchmark</title>
+<meta name="claude:search" content="A one-tap benchmark page for five TFLite versions of an aerial scene classifier (MobileNetV2, FP32 and INT8). It times every model on the phone or laptop that opens it, checks 45 test tiles against the PC's predictions, and gives a text block with the results to copy. Laid out as a short form, a progress bar and a results table.">
+<link rel="icon" href="data:,">
+<!-- Folder that holds lib/ and tiles/, relative to this page. -->
+<meta name="web-root" content="../">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#55606a,#9fb0ba);--red:light-dark(#c8102e,#ff6b61);--slate:light-dark(#2e6f8e,#6fb3d2);--panel:light-dark(#e3ecf0,#1a2a32);--rule:light-dark(#c9d6dc,#2c3f48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+main{max-width:820px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:30px;line-height:1.1;margin:0 0 8px}
+p{margin:0 0 14px;max-width:68ch}
+.mute{color:var(--mute);font-size:14px}
+label{display:block;font-weight:600;margin:18px 0 6px}
+input{font:16px system-ui,sans-serif;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:600 16px system-ui,sans-serif;min-height:48px;padding:0 22px;border-radius:6px;border:0;background:var(--slate);color:var(--bg);cursor:pointer;margin-top:14px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#prog{height:8px;background:var(--rule);border-radius:4px;margin:18px 0 6px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--slate)}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px}
+th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td small{display:block;color:var(--mute)}
+pre{background:var(--panel);padding:12px;border-radius:6px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+#status.err{color:var(--red);font-weight:600}
+@media(max-width:480px){th,td{padding:8px 4px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>How fast is our model on this device?</h1>
+  <p>Five versions of the scene classifier run one after the other, directly on this device. Nothing is uploaded. It takes one to three minutes. Keep this page in front, plug the device in if you can, and turn power saving off.</p>
+  <label for="device">Device name</label>
+  <input id="device" autocomplete="off" placeholder="for example Samsung Galaxy S23, Chrome">
+  <button id="go" disabled>Start benchmark</button>
+  <div id="prog"><i></i></div>
+  <p id="status" class="mute" role="status">Loading…</p>
+  <table>
+    <thead><tr><th>Model</th><th>File</th><th>Median</th><th>p90</th><th>Correct</th><th>Same as PC</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="mute">Protocol: batch 1, 224 x 224 input, one thread, 50 warm-up runs, then 200 timed runs. Correct and Same as PC count the 45 demo tiles, one per class. The browser shrinks the tiles slightly differently from the PC, so one or two borderline tiles can differ. FP32 is timed on the baseline; the final model has the same architecture.</p>
+  <h2>Result to copy</h2>
+  <pre id="report">Run the benchmark first.</pre>
+  <button id="copy" disabled>Copy result</button>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const ROOT = document.querySelector('meta[name="web-root"]').content;
+const WARMUP = 50, RUNS = 200;
+let ref, busy = false;
+const tick = () => new Promise(r => setTimeout(r, 0));
+const sorted = a => [...a].sort((x, y) => x - y);
+const median = a => { const s = sorted(a), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const p90 = a => sorted(a)[Math.floor(0.9 * a.length) - 1];
+
+function say(text, err) { $("status").textContent = text; $("status").className = err ? "err" : "mute"; }
+function bar(share) { $("prog").firstElementChild.style.width = (100 * share).toFixed(1) + "%"; }
+function script(src) {
+  return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok;
+    s.onerror = () => no(new Error("could not load " + src)); document.head.append(s); });
+}
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  return r;
+}
+function row(m) {
+  const tr = document.createElement("tr"), td = document.createElement("td"), small = document.createElement("small");
+  td.textContent = m.name; small.textContent = m.role; td.append(small); tr.append(td);
+  for (const v of [m.size_mb.toFixed(1) + " MB", "–", "–", "–", "–"]) {
+    const c = document.createElement("td"); c.textContent = v; tr.append(c); }
+  return tr;
+}
+const canvas = document.createElement("canvas"); canvas.width = canvas.height = 224;
+const ctx = canvas.getContext("2d", {willReadFrequently: true});
+ctx.imageSmoothingQuality = "high";
+async function pixels(url) {
+  const img = await createImageBitmap(await (await get(url)).blob());
+  ctx.drawImage(img, 0, 0, 224, 224);
+  return ctx.getImageData(0, 0, 224, 224).data;
+}
+function tensor(px, dtype) {
+  const n = 224 * 224, rgb = dtype === "float32" ? new Float32Array(n * 3) : new Int32Array(n * 3);
+  for (let i = 0, j = 0; i < px.length; i += 4) { rgb[j++] = px[i]; rgb[j++] = px[i + 1]; rgb[j++] = px[i + 2]; }
+  return tf.tensor4d(rgb, [1, 224, 224, 3], dtype);
+}
+function run(model, x) {
+  const t0 = performance.now(), out = model.predict(x), q = out.dataSync(), ms = performance.now() - t0;
+  out.dispose();
+  return {q, ms};
+}
+const argmax = q => { let b = 0; for (let i = 1; i < q.length; i++) if (q[i] > q[b]) b = i; return b; };
+
+async function bench() {
+  if (busy) return;
+  busy = true; $("go").disabled = $("copy").disabled = true;
+  const results = [], n = ref.models.length;
+  try {
+    say("Loading the 45 test tiles…");
+    const tiles = [];
+    for (const t of ref.tiles) tiles.push(await pixels(ROOT + t.file));
+    for (let k = 0; k < n; k++) {
+      const m = ref.models[k], at = s => bar((k + s) / n);
+      say(`${m.name}: loading (${k + 1} of ${n})`);
+      const buf = await (await get("models/" + m.file)).arrayBuffer();
+      const model = await tflite.loadTFLiteModel(buf, {numThreads: 1});
+      let correct = 0, same = 0;
+      say(`${m.name}: classifying 45 tiles (${k + 1} of ${n})`);
+      for (let i = 0; i < tiles.length; i++) {
+        const x = tensor(tiles[i], m.dtype), p = argmax(run(model, x).q); x.dispose();
+        correct += p === ref.tiles[i].label; same += p === m.pc_pred[i];
+        if (i % 5 === 0) { at(0.2 * i / tiles.length); await tick(); }
+      }
+      say(`${m.name}: timing ${RUNS} runs (${k + 1} of ${n})`);
+      const x = tensor(tiles[0], m.dtype), times = [];
+      for (let i = 0; i < WARMUP + RUNS; i++) {
+        const r = run(model, x); if (i >= WARMUP) times.push(r.ms);
+        if (i % 10 === 0) { at(0.2 + 0.8 * i / (WARMUP + RUNS)); await tick(); }
+      }
+      x.dispose();
+      const r = {exp_id: m.exp_id, variant: m.variant, median_ms: +median(times).toFixed(2), p90_ms: +p90(times).toFixed(2),
+        correct, same_as_pc: same, tiles: tiles.length};
+      results.push(r);
+      const c = $("rows").children[k].children;
+      c[2].textContent = r.median_ms.toFixed(1) + " ms"; c[3].textContent = r.p90_ms.toFixed(1) + " ms";
+      c[4].textContent = `${correct}/${tiles.length}`; c[5].textContent = `${same}/${tiles.length}`;
+      model.modelRunner?.cleanUp?.();
+    }
+    bar(1);
+    const out = {device: $("device").value.trim() || "unnamed device", date: new Date().toISOString().slice(0, 10),
+      runtime: "tfjs-tflite WebAssembly, 1 thread", cores: navigator.hardwareConcurrency || null,
+      browser: navigator.userAgent, warmup: WARMUP, runs: RUNS, results};
+    $("report").textContent = JSON.stringify(out);
+    say("Done. Copy the result below and send it to the group.");
+    $("copy").disabled = false;
+  } catch (e) { say("Stopped: " + e.message, true); console.error(e); }
+  busy = false; $("go").disabled = false;
+}
+
+async function start() {
+  ref = await (await get("reference.json")).json();
+  $("rows").replaceChildren(...ref.models.map(row));
+  for (const f of ["tf-core.min.js", "tf-backend-cpu.min.js", "tf-tflite.min.js"]) await script(ROOT + "lib/" + f);
+  tflite.setWasmPath(new URL(ROOT + "lib/", document.baseURI).href);
+  say("Ready."); $("go").disabled = false;
+}
+$("go").addEventListener("click", bench);
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("report").textContent); $("copy").textContent = "Copied"; }
+  catch { getSelection().selectAllChildren($("report")); $("copy").textContent = "Selected, now copy it"; }
+});
+start().catch(e => { say("Could not start: " + e.message, true); console.error(e); });
+}
+</script>
+</body>
+</html>

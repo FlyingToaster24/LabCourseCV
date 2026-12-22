@@ -1,4 +1,4 @@
-# Poster section: Application scenario (draft, Alper)
+# Poster section: Application scenario
 
 ## Onboard scene tagging for Earth observation
 
@@ -15,5 +15,5 @@ over 100 countries) and compress it until it runs in real time on the course's e
 | --- | --- |
 | Model size | 20 MB or less (course limit); 5 MB or less as INT8 for the flight model |
 | Accuracy | 90 % or more top-1 on the NWPU-RESISC45 test set |
-| Latency | Real time per tile on the provided hardware (value fixed once the hardware is known) |
+| Latency | Real time per tile on the deployment device (value open until the device is measured) |
 | Robustness | Small accuracy drop under sensor noise, motion blur, haze, downlink JPEG compression and imagery from another region (UC Merced) |

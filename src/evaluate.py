@@ -82,6 +82,22 @@ def predict(run_dir: Path, variant: str, ds):
     return np.concatenate(labels), np.concatenate(probs), None, path
 
 
+def run_settings(run_dir: Path, variant: str) -> tuple[dict, int]:
+    """Config and input size of a run. Some runs only have their TFLite file in git: then the input size comes
+    from that file, and owner and method from the run's newest results.csv row."""
+    cfg_path = run_dir / "config.yaml"
+    if cfg_path.exists():
+        cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        return cfg, cfg["data"]["img_size"]
+    path = run_dir / f"model_{variant}.tflite"
+    if not path.exists():
+        raise SystemExit(f"{run_dir} has neither config.yaml nor {path.name}")
+    from src.robustness import newest_result
+    from src.tflite_utils import TFLiteModel
+    row = newest_result(run_dir.name)
+    return {"owner": row.get("owner", ""), "method": row.get("method", "")}, TFLiteModel(path).input_shape[1]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("exp_id")
@@ -97,12 +113,12 @@ def main() -> None:
     run_dir = REPO_ROOT / "runs" / args.exp_id
     if not run_dir.exists():
         raise SystemExit(f"{run_dir} not found")
-    cfg = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
+    cfg, img_size = run_settings(run_dir, args.variant)
     summary_path = run_dir / "train_summary.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else {}
     class_names = load_class_names()
 
-    ds = make_dataset(args.split, img_size=cfg["data"]["img_size"], batch_size=args.batch_size,
+    ds = make_dataset(args.split, img_size=img_size, batch_size=args.batch_size,
                       shuffle=False, cache=False, limit=args.limit)
     print(f"Evaluating {args.exp_id} [{args.variant}] on {args.split} ...")
     labels, probs, params, model_path = predict(run_dir, args.variant, ds)

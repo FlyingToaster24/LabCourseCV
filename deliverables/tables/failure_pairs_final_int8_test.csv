@@ -1,0 +1,6 @@
+true_class,predicted_class,count,share_of_true_class,reverse_count
+palace,church,18,0.1286,10
+railway_station,railway,17,0.1214,4
+church,palace,10,0.0714,18
+commercial_area,church,9,0.0643,6
+desert,mountain,8,0.0571,3

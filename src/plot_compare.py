@@ -5,6 +5,7 @@
 
 Writes figures/comparison/:
     comparison_test.csv          one row per (model, variant): accuracy, sizes, latency, robustness
+    device_latency.png           desktop CPU vs on-device latency (only once latency_device_ms rows exist)
     accuracy_vs_latency.png      top-1 vs CPU latency, marker area = file size (the plan's bubble plot)
     quantization.png             M3: test accuracy and file size per TFLite variant
     robustness.png               accuracy per corruption and severity, INT8 deployment candidates
@@ -75,6 +76,7 @@ VARIANTS = ["keras", "fp32", "fp16", "dynamic", "int8"]
 MARKERS = {"fp32": "o", "fp16": "D", "dynamic": "^", "int8": "s", "qat": "P"}
 VARIANT_LABEL = {"keras": "Keras", "fp32": "FP32", "fp16": "FP16", "dynamic": "dynamic-range INT8",
                  "int8": "full INT8 (PTQ)", "qat": "full INT8 (QAT)"}
+LINE_MARKER = {"-": "o", "--": "s", ":": "D"}  # so that line styles also differ in small legends
 CORRUPTION_LABEL = {"gaussian_noise": "Sensor noise", "motion_blur": "Motion blur", "defocus_blur": "Defocus blur",
                     "jpeg": "JPEG downlink", "low_light": "Low light", "haze": "Haze", "downsample": "Coarser GSD"}
 
@@ -94,6 +96,7 @@ def table(rows: list[dict], split: str, machine: str | None) -> list[dict]:
     for r in rows:  # newest latency per (exp_id, variant), optionally from one machine only
         if r["latency_pc_ms"] and (machine is None or machine.lower() in r["notes"].lower()):
             latency[(r["exp_id"], r["variant"])] = float(r["latency_pc_ms"])
+    device = {(r["exp_id"], r["variant"]): float(r["latency_device_ms"]) for r in rows if r["latency_device_ms"]}
     out = []
     names = list(MODELS) + list(M1_MODELS) + list(QAT_OF)
     for exp_id in names:
@@ -108,7 +111,7 @@ def table(rows: list[dict], split: str, machine: str | None) -> list[dict]:
                 "model": label, "exp_id": exp_id, "variant": "qat" if is_qat else v,
                 "top1": num(r["top1"]), "top5": num(r["top5"]), "macro_f1": num(r["macro_f1"]),
                 "size_mb": num(r["size_mb"]), "size_gzip_mb": num(r["size_gzip_mb"]),
-                "latency_ms": latency.get((exp_id, v)),
+                "latency_ms": latency.get((exp_id, v)), "latency_device_ms": device.get((exp_id, v)),
                 "robust_clean": num(rob.get("top1")), "robust_mean": num(rob.get("acc_corruptions_mean")),
                 "ucmerced": num(rob.get("acc_ucmerced")),
             })
@@ -117,7 +120,7 @@ def table(rows: list[dict], split: str, machine: str | None) -> list[dict]:
 
 def write_table(t: list[dict], path: Path) -> None:
     fields = ["model", "exp_id", "variant", "top1", "top5", "macro_f1", "size_mb", "size_gzip_mb", "latency_ms",
-              "robust_clean", "robust_mean", "ucmerced"]
+              "latency_device_ms", "robust_clean", "robust_mean", "ucmerced"]
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
@@ -172,7 +175,8 @@ def plot_bubbles(t: list[dict], path: Path, split: str, machine: str | None) -> 
             ax.annotate(f"{r['model']}, {short} · {r['size_mb']:.1f} MB",
                         (r["latency_ms"], r["top1"]), xytext=(r["latency_ms"] + dx, y), textcoords="data",
                         fontsize=7.5, color=INK, va="center", ha="left" if side == "right" else "right",
-                        arrowprops=dict(arrowstyle="-", color=INK_2, lw=0.6, shrinkA=0, shrinkB=4))
+                        arrowprops=dict(arrowstyle="-", color=INK_2, lw=0.6, shrinkA=2, shrinkB=4,
+                                        relpos=(0 if side == "right" else 1, 0.5)))  # from the edge facing the marker
     ax.yaxis.set_major_formatter(mticker.PercentFormatter(1.0, decimals=0))
     ax.set_xlabel("Latency per tile, CPU, 1 thread (ms)  ← faster")
     ax.set_ylabel(f"Top-1 accuracy ({split} set)")
@@ -193,6 +197,41 @@ def plot_bubbles(t: list[dict], path: Path, split: str, machine: str | None) -> 
     ax.set_title("Accuracy vs latency (marker area = file size)", loc="left", color=INK, fontsize=12)
     note = "latency: TFLite, batch 1, 1 thread, median of 200 runs (see results.csv notes)" + (f", {machine}" if machine else "")
     fig.text(0.01, 0.005, note, color=INK_2, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+def device_name(rows: list[dict]) -> str | None:
+    """Device of the newest on-device row, from its note "on-device: <device name> (...)"."""
+    notes = [r["notes"] for r in rows if r["latency_device_ms"]]
+    if not notes:
+        return None
+    return notes[-1].partition("on-device:")[2].partition(" (")[0].strip() or "device"
+
+
+def plot_device(rows: list[dict], t: list[dict], path: Path) -> Path | None:
+    """Desktop CPU vs on-device latency, one pair of bars per model that was timed on the device."""
+    pts = [r for r in t if r["latency_device_ms"] is not None]
+    if not pts:
+        print("No on-device rows yet: skipping device_latency.png (see deploy/web/benchmark/)")
+        return None
+    fig, ax = plt.subplots(figsize=(8.2, 0.75 * len(pts) + 1.6))
+    y = np.arange(len(pts))[::-1]
+    for off, key, c, label in [(0.19, "latency_ms", GREY, "desktop CPU, TFLite"),
+                               (-0.19, "latency_device_ms", TRAIN, f"{device_name(rows)}, in the browser")]:
+        for i, r in zip(y, pts):
+            if r[key] is not None:
+                ax.barh(i + off, r[key], height=0.34, color=c, label=label if i == y[0] else None)
+                ax.annotate(f"{r[key]:.1f}", (r[key], i + off), xytext=(4, 0), textcoords="offset points",
+                            va="center", fontsize=9, color=INK)
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"{r['model']}, {VARIANT_LABEL[r['variant']]}" for r in pts], fontsize=9)
+    ax.set_xlabel("Median latency per tile, 1 thread (ms)")
+    ax.margins(x=0.1)
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=2, fontsize=9)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
@@ -279,8 +318,8 @@ def plot_robustness(path: Path, entries: list[tuple], note: str) -> Path | None:
         for ax, test in zip(axes, tests):
             sev = sorted((int(r["severity"]), float(r["top1"])) for r in rows if r["test"] == test)
             if sev:
-                ax.plot([0] + [s for s, _ in sev], [clean] + [a for _, a in sev], ls=ls, marker="o", color=c,
-                        lw=2, ms=4, label=label if ax is axes[0] else None)
+                ax.plot([0] + [s for s, _ in sev], [clean] + [a for _, a in sev], ls=ls, marker=LINE_MARKER[ls], color=c,
+                        lw=2, ms=4.5, label=label if ax is axes[0] else None)
     for ax, test in zip(axes, tests):
         ax.set_title(CORRUPTION_LABEL[test], loc="left", color=INK, fontsize=10)
         ax.set_xticks([0, 1, 2, 3])
@@ -289,7 +328,7 @@ def plot_robustness(path: Path, entries: list[tuple], note: str) -> Path | None:
     axes[0].set_ylabel("Top-1 accuracy")
     fig.supxlabel("Severity", fontsize=9, color=INK_2)
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=len(l), fontsize=9, bbox_to_anchor=(0.5, -0.1))
+    fig.legend(h, l, loc="lower center", ncol=len(l), fontsize=9, handlelength=4.5, bbox_to_anchor=(0.5, -0.1))
     fig.text(0.01, 1.0, note, color=INK_2, fontsize=8, va="bottom")
     fig.tight_layout()
     fig.savefig(path)
@@ -341,6 +380,7 @@ def main() -> None:
     write_table(t, OUT / f"comparison_{args.split}.csv")
     made = [OUT / f"comparison_{args.split}.csv",
             plot_bubbles(t, OUT / "accuracy_vs_latency.png", args.split, args.machine),
+            plot_device(rows, t, OUT / "device_latency.png"),
             plot_quantization(t, OUT / "quantization.png", args.split),
             plot_robustness(OUT / "robustness.png", robustness_entries(),
                             "INT8 models, 2,250 test tiles (50 per class), same corrupted images for every model"),

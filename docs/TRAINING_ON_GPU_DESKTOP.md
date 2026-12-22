@@ -1,6 +1,8 @@
 # Running the remaining training on a GPU desktop
 
-Everything that is still open is one resumable command: `python scripts/run_remaining.py`. It runs the M1 sweep,
+**Done on 18 Dec 2026** (results in `results/results.csv`). Keep this page for a re-run.
+
+The whole training chain is one resumable command: `python scripts/run_remaining.py`. It runs the M1 sweep,
 the combined final model, pruning, QAT, evaluation, robustness, latency and all figures, and skips whatever is
 already done. Expected time on one modern NVIDIA GPU (RTX 2080 Ti / 3060 class): **about 3–4 hours**.
 A pipeline check of the whole chain (`--smoke`) passed on 17 Dec.

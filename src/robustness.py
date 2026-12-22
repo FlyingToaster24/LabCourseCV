@@ -3,6 +3,7 @@
     python -m src.robustness baseline_v1:int8 hasan_m2_full_cosine_batch32_20epochs:int8 prune_std_s50:int8
     python -m src.robustness baseline_v1:keras --corruptions jpeg haze          # only some tests
     python -m src.robustness baseline_v1:int8 --ucmerced D:\\data\\UCMerced_LandUse\\Images
+    python -m src.robustness qat_final:int8 --ucmerced <folder> --ucmerced-only   # no NWPU images needed
 
 Every model is given as <exp_id>:<variant> (variant = keras | fp32 | fp16 | dynamic | int8), so the
 same models as in results.csv are tested. All models see exactly the same corrupted images.
@@ -25,11 +26,14 @@ direction come from a seeded generator per image, so every run and every model g
 
 UC Merced (real domain shift: other region, sensor and year): the 19 classes that exist in both
 datasets, no retraining. A prediction counts as correct if the 45-way argmax is the mapped NWPU class.
-Pass the folder that holds the 21 UC Merced class folders with --ucmerced.
+Pass the folder that holds the 21 UC Merced class folders with --ucmerced. --ucmerced-only runs just this
+test: the corruption results in results/robustness/ stay as they are, and the new results.csv row repeats the
+model's newest corruption numbers (the newest row counts). notebooks/ucmerced_colab.ipynb does it on Colab.
 
 Writes results/robustness/<exp_id>_<variant>.csv (one row per test and severity) and appends one row
 per model to results/results.csv with split "robustness": top1 = clean accuracy on the subset,
 acc_corruptions_mean = mean over the 21 corrupted settings, acc_ucmerced if --ucmerced was given.
+UC Merced accuracy per class goes to results/robustness/ucmerced_per_class.csv.
 """
 
 from __future__ import annotations
@@ -51,7 +55,7 @@ import tensorflow as tf
 import yaml
 
 from src.data import DATA_DIR, DEFAULT_DATA_ROOT, load_class_names, load_split
-from src.results import append_row
+from src.results import RESULTS_CSV, append_row
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO_ROOT / "results" / "robustness"
@@ -181,13 +185,27 @@ def to_model_input(images_256: list[np.ndarray], size: int = 224) -> np.ndarray:
 
 # ---------------------------------------------------------------- models
 
+def newest_result(exp_id: str, variant: str | None = None, split: str | None = None) -> dict:
+    """Newest results.csv row of a run (file order = time order), {} if there is none."""
+    if not RESULTS_CSV.exists():
+        return {}
+    with open(RESULTS_CSV, newline="", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["exp_id"] == exp_id
+                and variant in (None, r["variant"]) and split in (None, r["split"])]
+    return rows[-1] if rows else {}
+
+
 class Model:
     def __init__(self, spec: str):
         self.exp_id, _, self.variant = spec.partition(":")
         self.variant = self.variant or "keras"
         self.run_dir = REPO_ROOT / "runs" / self.exp_id
-        self.cfg = yaml.safe_load((self.run_dir / "config.yaml").read_text(encoding="utf-8"))
-        self.img_size = self.cfg["data"]["img_size"]
+        cfg_path = self.run_dir / "config.yaml"
+        if cfg_path.exists():
+            self.cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        else:  # some runs only have their TFLite file in git
+            row = newest_result(self.exp_id)
+            self.cfg = {"owner": row.get("owner", ""), "method": row.get("method", "")}
         if self.variant == "keras":
             from src.models import load_model
             self.model = load_model(self.run_dir / "model.keras")
@@ -196,6 +214,7 @@ class Model:
             from src.tflite_utils import TFLiteModel
             self.path = self.run_dir / f"model_{self.variant}.tflite"
             self.model = TFLiteModel(self.path, num_threads=os.cpu_count())
+        self.img_size = self.cfg["data"]["img_size"] if "data" in self.cfg else self.model.input_shape[1]
 
     @property
     def name(self) -> str:
@@ -207,6 +226,81 @@ class Model:
             xb = x[i:i + batch]
             out.append(self.model(xb, training=False).numpy() if self.variant == "keras" else self.model.predict(xb))
         return np.concatenate(out).argmax(axis=1)
+
+
+# ---------------------------------------------------------------- UC Merced
+
+def load_ucmerced(root: Path) -> tuple[list[np.ndarray], list[str]]:
+    """Images of the 19 shared classes and the UC Merced class of each."""
+    missing = [f for f in UCMERCED_TO_NWPU if not (root / f).is_dir()]
+    if missing:
+        raise SystemExit(f"{root} must hold the UC Merced class folders, missing: {', '.join(missing)}")
+    images, folders = [], []
+    for folder in UCMERCED_TO_NWPU:
+        files = sorted(p for p in (root / folder).iterdir() if p.suffix.lower() in (".tif", ".tiff", ".png", ".jpg"))
+        images += [load_rgb(str(p)) for p in files]
+        folders += [folder] * len(files)
+    return images, folders
+
+
+def run_ucmerced(models: list[Model], root: Path, size: int) -> dict[str, dict]:
+    """Result row per model name; also updates results/robustness/ucmerced_per_class.csv."""
+    names = load_class_names()
+    images, folders = load_ucmerced(root)
+    print(f"UC Merced: {len(images)} tiles, 19 classes, "
+          f"{sum(im.shape[:2] != (256, 256) for im in images)} not 256 x 256 (resized to that first)")
+    x = to_model_input(images, size)
+    labels = np.array([names.index(UCMERCED_TO_NWPU[f]) for f in folders])
+    out, per_class = {}, []
+    for m in models:
+        pred = m.predict(x)
+        acc = float((pred == labels).mean())
+        out[m.name] = {"test": "ucmerced", "severity": 0, "param": f"{len(labels)} tiles, 19 classes", "top1": acc}
+        print(f"  {'ucmerced':>15}    {m.name:<48} {acc:.4f}")
+        for folder, nwpu in UCMERCED_TO_NWPU.items():
+            label = names.index(nwpu)
+            p = pred[labels == label]
+            wrong = np.bincount(p[p != label], minlength=len(names))
+            per_class.append({"exp_id": m.exp_id, "variant": m.variant, "ucmerced_class": folder, "nwpu_class": nwpu,
+                              "tiles": len(p), "top1": f"{(p == label).mean():.4f}" if len(p) else "",
+                              "most_common_error": names[int(wrong.argmax())] if wrong.any() else "",
+                              "error_count": int(wrong.max())})
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    path = OUT_DIR / "ucmerced_per_class.csv"
+    kept = []
+    if path.exists():
+        with open(path, newline="", encoding="utf-8") as f:
+            kept = [r for r in csv.DictReader(f) if f"{r['exp_id']}:{r['variant']}" not in out]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(per_class[0]))
+        w.writeheader()
+        w.writerows(kept + per_class)
+    return out
+
+
+def save_ucmerced_only(m: Model, row: dict, log: bool, notes: str) -> None:
+    """Replace only the ucmerced line of the model's CSV; log a row that repeats its newest corruption numbers."""
+    path = OUT_DIR / f"{m.exp_id}_{m.variant}.csv"
+    fields, kept = ["test", "severity", "param", "top1", "drop_pp"], []
+    if path.exists():
+        with open(path, newline="", encoding="utf-8") as f:
+            kept = [r for r in csv.DictReader(f) if r["test"] != "ucmerced"]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        w.writerows(kept + [{**row, "top1": f"{row['top1']:.4f}", "drop_pp": ""}])
+    if not log:
+        return
+    old = newest_result(m.exp_id, m.variant, "robustness")
+    append_row({
+        "exp_id": m.exp_id, "owner": m.cfg.get("owner", ""), "method": m.cfg.get("method", ""),
+        "variant": m.variant, "split": "robustness", "top1": old.get("top1", ""),
+        "size_mb": round(m.path.stat().st_size / 1e6, 3),
+        "acc_corruptions_mean": old.get("acc_corruptions_mean", ""), "acc_ucmerced": row["top1"],
+        "config": "src.robustness --ucmerced-only, UC Merced, " + row["param"],
+        "notes": notes or ("UC Merced added; top1 and acc_corruptions_mean copied from the " + old["date"] + " row"
+                           if old else "UC Merced only, no corruption run for this variant"),
+    })
 
 
 # ---------------------------------------------------------------- example figure
@@ -246,6 +340,8 @@ def main() -> None:
                     help="only draw figures/comparison/corruption_examples.png for this tile, e.g. harbor/harbor_011.jpg")
     ap.add_argument("--corruptions", nargs="+", default=list(CORRUPTIONS), choices=list(CORRUPTIONS))
     ap.add_argument("--ucmerced", default=None, help="folder with the 21 UC Merced class folders")
+    ap.add_argument("--ucmerced-only", action="store_true",
+                    help="only the UC Merced test (needs --ucmerced, no NWPU images)")
     ap.add_argument("--data-root", default=DEFAULT_DATA_ROOT)
     ap.add_argument("--no-log", action="store_true", help="do not append to results/results.csv")
     ap.add_argument("--per-class", type=int, default=PER_CLASS, help="tiles per class (other than 50: quick check only)")
@@ -256,12 +352,19 @@ def main() -> None:
         return
     if not args.models:
         ap.error("give at least one model")
+    if args.ucmerced_only and not args.ucmerced:
+        ap.error("--ucmerced-only needs --ucmerced <folder>")
 
     models = [Model(s) for s in args.models]
     sizes = {m.img_size for m in models}
     if len(sizes) != 1:
         raise SystemExit("All models in one call must use the same input size")
     size = sizes.pop()
+
+    if args.ucmerced_only:
+        for m, row in zip(models, run_ucmerced(models, Path(args.ucmerced), size).values()):
+            save_ucmerced_only(m, row, not args.no_log, args.notes)
+        return
 
     rel, labels = robustness_subset(args.per_class)
     labels = np.array(labels)
@@ -274,7 +377,7 @@ def main() -> None:
         x = to_model_input(images, size)
         for m in models:
             t0 = time.perf_counter()
-            acc = float((m.predict(x) == labels[: len(x)]).mean()) if test != "ucmerced" else None
+            acc = float((m.predict(x) == labels[: len(x)]).mean())
             results[m.name].append({"test": test, "severity": level, "param": json.dumps(severity), "top1": acc})
             print(f"  {test:>15} s{level} ({severity}) {m.name:<48} {acc:.4f}  [{time.perf_counter() - t0:.0f} s]")
 
@@ -287,21 +390,9 @@ def main() -> None:
 
     acc_uc = {}
     if args.ucmerced:
-        names = load_class_names()
-        root = Path(args.ucmerced)
-        uc_imgs, uc_labels = [], []
-        for folder, nwpu in UCMERCED_TO_NWPU.items():
-            files = sorted(p for p in (root / folder).iterdir() if p.suffix.lower() in (".tif", ".tiff", ".png", ".jpg"))
-            uc_imgs += [load_rgb(str(p)) for p in files]
-            uc_labels += [names.index(nwpu)] * len(files)
-        x = to_model_input(uc_imgs, size)
-        uc_labels = np.array(uc_labels)
-        for m in models:
-            pred = m.predict(x)
-            acc_uc[m.name] = float((pred == uc_labels).mean())
-            results[m.name].append({"test": "ucmerced", "severity": 0, "param": f"{len(uc_labels)} tiles, 19 classes",
-                                    "top1": acc_uc[m.name]})
-            print(f"  {'ucmerced':>15}    {m.name:<48} {acc_uc[m.name]:.4f}")
+        for name, row in run_ucmerced(models, Path(args.ucmerced), size).items():
+            results[name].append(row)
+            acc_uc[name] = row["top1"]
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for m in models:

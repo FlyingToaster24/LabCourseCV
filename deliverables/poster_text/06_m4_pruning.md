@@ -1,4 +1,4 @@
-# Poster section: M4 Pruning (draft, updated 20 Dec; numbers checked against results.csv after the 18 Dec pipeline run)
+# Poster section: M4 Pruning (numbers from results.csv after the 18 Dec pipeline run)
 
 Setup: magnitude pruning (TF-MOT, polynomial schedule over 60 % of 8 fine-tuning epochs, LR 5e-5) of all conv/dense
 kernels. Sweep on baseline_v1 (standard policy and XNNPACK policy, 30/50/70/80 % sparsity, validation set), then the
@@ -7,7 +7,7 @@ best setting (standard, 50 %) applied to the combined final model.
 ## Sweep on the baseline (validation set, figure `figures/pruning/pruning_val.png`)
 
 - Up to 50 % sparsity costs nothing on the baseline: 91.4 % INT8 val (baseline 90.1 %); on the test set 91.27 % INT8
-  vs 90.22 %. The small gain comes from the extra fine-tuning epochs, not from pruning itself.
+  vs 90.22 %. The small gain most likely comes from the extra fine-tuning epochs, not from pruning.
 - Accuracy collapses past 70 % sparsity (71 % INT8 at 80 %).
 - Plain sparsity does not make inference faster: the dense TFLite file runs at the same speed.
 - The XNNPACK policy (only 1x1 convs, sparse TFLite) speeds up FP32 inference by 18 % at 70 % and 37 % at 80 %
