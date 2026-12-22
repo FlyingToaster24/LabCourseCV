@@ -80,13 +80,6 @@ only `classes.txt` is here. The INT8 files of the final candidates are also in g
 `runs/prune_final_s50/` and `runs/qat_final/` (`model_int8.tflite`). Input: 224 x 224 RGB, raw pixels 0..255
 (uint8 for the INT8 files; the model rescales internally). Output: 45 class scores, index → class in `classes.txt`.
 
-## Video storyboard (120 s, no sound, 3 slides)
+## Video → `video/`
 
-| Time | Slide | On screen |
-| --- | --- | --- |
-| 0–35 s | 1. Mission | Title, "Onboard scene tagging for Earth observation"; 4–6 example tiles with class names; mission targets (≥ 90 %, ≤ 5 MB, real time) |
-| 35–85 s | 2. What we did | Baseline → M1 augmentation, M2 tuning, M3 INT8, M4 pruning as four boxes; then figure 09 (accuracy vs latency) with the chosen model highlighted; figure 07 strip for the robustness test |
-| 85–120 s | 3. Result | Big numbers: 93.9 % · 2.8 MB · 3.5 ms on a desktop CPU (final model, QAT INT8; replace the latency with the device number once measured); one line on robustness (80.0 % under corruptions, weak under strong blur and noise) and failure cases (crop of figure 10); demo clip |
-
-Text must be readable without narration: one short sentence per element, 6–8 s per element. Export from PowerPoint
-with "Export → Create a Video" (MP4), then check the length is ≤ 120 s.
+`video/demo_video.mp4`; content and how to change it: `video/README.md`.

@@ -7,6 +7,19 @@ Result: MobileNetV2 with augmentation, tuning and quantization-aware INT8 traini
 test accuracy at **2.8 MB** and 3.5 ms per tile on a desktop CPU (baseline: 91.10 %, 9.1 MB, 5.7 ms). Current state
 and open tasks: `docs/HANDOVER.md`.
 
+## Where to find everything
+
+| What | Where |
+| --- | --- |
+| Poster (A0, PDF and PowerPoint) | `deliverables/poster/` |
+| Demo video (MP4) | `deliverables/video/demo_video.mp4` |
+| Group guide: how the project and the code work, who says what, likely questions | `docs/group_guide/` |
+| Live demo in the browser | `python deploy/web/serve.py`, then `http://localhost:8000/demo.html` |
+| All results | `results/results.csv`; summary and figures in `deliverables/` |
+| Poster texts per section | `docs/poster/` |
+| Current state and open tasks | `docs/HANDOVER.md` |
+| Recommended model | `runs/qat_final/model_int8.tflite` |
+
 ## Setup
 
 With uv (recommended):
