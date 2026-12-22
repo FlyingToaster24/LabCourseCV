@@ -15,9 +15,7 @@ MP4, no sound, max 120 s, ideally 2–3 slides. Upload by 22 Jan 23:59, poster s
 that script. Changes made by hand in PowerPoint are lost when the script runs again, so stop using the script once you edit by hand.
 
 - When `latency_device_ms` of `qat_final` (int8, test) is filled in, the poster shows that time instead of the desktop time.
-- When `deploy/web/model.tflite` is the `qat_final` model, the demo sentence changes by itself.
-- Images: `python scripts/poster_assets.py`. Header tiles and their predictions come from `qat_final`; the four mistakes and
-  their counts come from `final_v1` INT8 (before quantization-aware training).
+- Images: `python scripts/poster_assets.py`. The header tiles, their predictions and the four mistakes all come from `qat_final` INT8.
 
 ## Headline numbers (test set, 6,300 tiles)
 

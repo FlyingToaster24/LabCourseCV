@@ -27,11 +27,11 @@ CORRUPTION_X = {
 }
 CORRUPTION_Y = (682, 1225)  # severity-2 row
 
-FAILURE_X = [(698, 1215), (1275, 1792), (1852, 2369), (2428, 2946)]
-FAILURE_Y = [(189, 706), (830, 1347), (1471, 1988), (2113, 2630), (2754, 3271)]
+FAILURE_X = [(703, 1219), (1278, 1794), (1854, 2370), (2429, 2946)]
+FAILURE_Y = [(200, 716), (840, 1356), (1479, 1995), (2118, 2635), (2758, 3274)]
 FAILURES = {  # name: (row, column), counted from 1
-    "church_as_palace": (1, 2), "palace_as_church": (2, 4),
-    "commercial_area_as_church": (3, 1), "wetland_as_lake": (4, 1),
+    "palace_as_church": (1, 2), "railway_station_as_railway": (2, 2),
+    "church_as_palace": (3, 4), "commercial_area_as_church": (4, 1),
 }
 
 
@@ -90,7 +90,7 @@ def make_crops() -> None:
     for name, xs in CORRUPTION_X.items():
         save_jpg(crop(figure, xs, CORRUPTION_Y, 2), OUT / "corruptions" / f"{name}.jpg")
 
-    figure = Image.open(REPO_ROOT / "figures" / "final_v1" / "failure_cases_int8_test.png")
+    figure = Image.open(REPO_ROOT / "figures" / "qat_final" / "failure_cases_int8_test.png")
     for name, (row, col) in FAILURES.items():
         img = crop(figure, FAILURE_X[col - 1], FAILURE_Y[row - 1], 3)
         save_jpg(img, OUT / "failures" / f"{name}.jpg")

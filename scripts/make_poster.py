@@ -473,14 +473,14 @@ def mistakes(y):
     heading(x, y, COL + 5, "It confuses lookalikes", size=36)
     text(x, y + 18, COL, 10, "True class, then the model’s answer", size=SMALL, color=MUTED)
     pairs = {(r["true_class"], r["predicted_class"]): r["count"]
-             for r in read_csv(ROOT / "figures" / "final_v1" / "failure_pairs_int8_test.csv")}
+             for r in read_csv(ROOT / "figures" / QAT / "failure_pairs_int8_test.csv")}
     tw = (COL - 9) / 2
     g = group("Typical mistakes")
-    for i, (t, p) in enumerate((("church", "palace"), ("palace", "church"), ("commercial_area", "church"), ("wetland", "lake"))):
+    for i, (t, p) in enumerate((("palace", "church"), ("railway_station", "railway"), ("church", "palace"), ("commercial_area", "church"))):
         xx, yy = x + (i % 2) * (tw + 9), y + 34 + (i // 2) * 63
         picture(ASSETS / "failures" / f"{t}_as_{p}.jpg", xx, yy, tw, 43, f"{nice(t)} tile classified as {nice(p)}", on=g)
         text(xx, yy + 44.5, tw + 4, 16, [nice(t), f"**{p}?** {pairs[(t, p)]} of 140 times"], size=20, on=g, spacing=1.0)
-    text(x, y + 160, COL, 10, "Counted before the INT8 training.", size=20, color=MUTED)
+    text(x, y + 160, COL, 10, "Its four most common mistakes.", size=20, color=MUTED)
 
 
 # ------------------------------------------------------------------ comparison and recommendation
