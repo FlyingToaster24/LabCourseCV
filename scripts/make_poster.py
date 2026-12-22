@@ -33,7 +33,7 @@ ASSETS = OUT / "assets"
 # ------------------------------------------------------------------ settings
 
 TITLE = ["Sorting aerial images on board", "with a 2.8 MB model"]
-AUTHORS = "Alper, Hasan, Denis, Kevin"
+AUTHORS = "Yiğitalp, Hasan, Denis, Kevin"
 AFFILIATION = [
     "Lab Course Mobile Computer Vision, winter 2026/27",
     "Technical University of Munich, Department of Aerospace and Geodesy",
@@ -424,7 +424,7 @@ def methods(y):
         f"Test accuracy rises from {base32:.1f} to **{tuned32:.1f} %** with a learning rate that fades out along a cosine curve, "
         "smaller batches and longer training.",
         f"Cut off after 13 epochs, it reached only {stopped:.1f} % on validation tiles."])
-    method(2, y, f"INT8 is a third of the size and {faster:.1f} times as fast", "Quantization, Alper", chart_m3, [
+    method(2, y, f"INT8 is a third of the size and {faster:.1f} times as fast", "Quantization, Yiğitalp", chart_m3, [
         f"INT8 uses 8 bits per number instead of 32. Used throughout, it costs **{fp - ptq:.1f} percentage points**.",
         f"Three more epochs that imitate the rounding (quantization-aware training) win back {qat - ptq:.1f}."])
     method(3, y, "Half the weights can go, but speed stays the same", "Pruning, Kevin", chart_m4, [
