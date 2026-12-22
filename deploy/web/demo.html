@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aerial scene classifier: upload demo</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16181a;--mute:#5b6167;--line:#d9dcdf;--soft:#f1f3f4;--blue:#0065bd;--bad:#c4560f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:26px 48px 22px;border-bottom:1px solid var(--line)}
+header h1{font-size:28px;font-weight:600;letter-spacing:-.01em}
+header p{font-size:20px;color:var(--mute)}
+button,.pick{font:500 20px Inter,system-ui,sans-serif;color:var(--blue);background:none;border:0;padding:8px 0;cursor:pointer;text-align:left}
+button:hover,.pick:hover{text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,.pick:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{color:var(--mute);cursor:default;text-decoration:none}
+
+.single{flex:1;display:grid;grid-template-columns:344px 760px minmax(0,1fr);gap:56px;padding:36px 48px;min-height:0}
+.tray{display:flex;flex-direction:column;min-height:0}
+.tray h2{font-size:20px;font-weight:600;margin-bottom:14px}
+.files{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;align-content:start;scrollbar-width:none;min-height:0}
+.file{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.file img{display:block;width:100%;aspect-ratio:1;object-fit:cover;pointer-events:none}
+.file span{display:block;font-size:15px;color:var(--mute);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file.used img{opacity:.35}
+#all{margin-top:14px}
+.drop{width:760px;height:760px;max-width:100%;background:var(--soft);position:relative;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:24px;outline:0 solid var(--blue);transition:outline-width .15s}
+.drop.over{outline-width:6px}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.under{display:flex;justify-content:space-between;align-items:center;width:760px;max-width:100%;margin-top:12px;font-size:20px;color:var(--mute)}
+.answer{padding-top:4px}
+.answer .lead{font-size:24px;color:var(--mute)}
+#verdict{font:600 76px/1.04 "Inter Display",Inter,system-ui,sans-serif;letter-spacing:-.025em;margin:10px 0 0;text-wrap:balance}
+#verdict::first-letter{text-transform:uppercase}
+.check{font-size:28px;font-weight:600;margin-top:14px;min-height:40px}
+.check.bad{color:var(--bad)}
+.bars{margin-top:44px;display:grid;gap:26px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:24px;color:var(--mute)}
+.bar b{font-weight:inherit;font-variant-numeric:tabular-nums}
+.bar div{grid-column:1/-1;height:10px;background:var(--soft)}
+.bar i{display:block;height:100%;width:100%;background:#9aa3ab;transform-origin:left;transform:scaleX(0);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.bar.top{color:var(--ink);font-weight:600}
+.bar.top i{background:var(--blue)}
+.ghost{position:fixed;left:0;top:0;width:178px;height:178px;object-fit:cover;pointer-events:none;z-index:5;box-shadow:0 10px 30px rgb(0 0 0/.35)}
+
+.batch{flex:1;display:grid;grid-template-columns:390px minmax(0,1fr);gap:56px;padding:32px 48px;min-height:0}
+.score{font:600 120px/1 "Inter Display",Inter,system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.batch .lead{font-size:26px;color:var(--mute);margin:10px 0 36px}
+#wrong{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:16px;font-size:21px;line-height:1.3}
+#wrong b{display:block;font-weight:600;color:var(--bad)}
+#wrong span{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:12px 12px;align-content:start}
+.cell img{display:block;width:100%;aspect-ratio:1;object-fit:cover;opacity:.25;transition:opacity .25s}
+.cell.done img{opacity:1}
+.cell.bad img{outline:5px solid var(--bad);outline-offset:-5px}
+.cell span{display:block;height:24px;margin-top:5px;font-size:15px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.bad span{color:var(--bad);font-weight:600}
+@media(max-width:1500px),(max-height:900px){
+  body{height:auto}
+  .single{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:28px;padding:24px}
+  .files{max-height:70vh}
+  .drop{width:100%;height:auto;aspect-ratio:1}.under{width:100%}
+  #verdict{font-size:46px}.check{font-size:20px;min-height:28px}.bars{margin-top:20px;gap:16px}.bar{font-size:18px}
+  .batch{grid-template-columns:260px minmax(0,1fr);gap:28px;padding:24px}.score{font-size:76px}
+  header{padding:18px 24px}
+}
+@media(max-width:800px){
+  header{display:block}
+  .single,.batch{grid-template-columns:minmax(0,1fr)}
+  .tray{order:3}.files{grid-template-columns:repeat(4,1fr);max-height:none}
+  .grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Aerial scene classifier</h1>
+  <p id="status">Loading the model</p>
+</header>
+
+<main class="single" id="single">
+  <section class="tray">
+    <h2>Test images</h2>
+    <div class="files" id="files"></div>
+    <button id="all" disabled>Classify all 45 images</button>
+  </section>
+  <section>
+    <div class="drop" id="drop"><p>Drop an image here</p></div>
+    <div class="under"><span id="name"></span><label class="pick">Choose a file<input id="file" type="file" accept="image/*" hidden></label></div>
+  </section>
+  <section class="answer" aria-live="polite">
+    <p class="lead" id="lead">The model's answer appears here.</p>
+    <p id="verdict"></p>
+    <p class="check" id="check"></p>
+    <div class="bars" id="bars"></div>
+  </section>
+</main>
+
+<main class="batch" id="batch" hidden>
+  <section>
+    <p class="score" id="score">0</p>
+    <p class="lead" id="scoreText"></p>
+    <ul id="wrong"></ul>
+    <button id="back">Back to single images</button>
+  </section>
+  <section class="grid" id="grid"></section>
+</main>
+
+<script src="lib/tf-core.min.js"></script>
+<script src="lib/tf-backend-cpu.min.js"></script>
+<script src="lib/tf-tflite.min.js"></script>
+<script>
+// Real inference: the INT8 TFLite file next to this page runs in the browser (WebAssembly). Nothing is uploaded.
+const $ = id => document.getElementById(id);
+const pretty = s => s.replace(/_/g, " ");
+let model, meta;
+// Time between two images in "classify all"; the video recorder replaces this with its own clock.
+window.pause = () => new Promise(r => setTimeout(r, 90));
+
+const canvas = document.createElement("canvas"); canvas.width = canvas.height = 224;
+const ctx = canvas.getContext("2d", {willReadFrequently: true});
+ctx.imageSmoothingQuality = "high";
+
+function classify(img) {
+  ctx.drawImage(img, 0, 0, 224, 224);
+  const px = ctx.getImageData(0, 0, 224, 224).data, rgb = new Int32Array(224 * 224 * 3);
+  for (let i = 0, j = 0; i < px.length; i += 4) { rgb[j++] = px[i]; rgb[j++] = px[i + 1]; rgb[j++] = px[i + 2]; }
+  const x = tf.tensor4d(rgb, [1, 224, 224, 3], "int32"), out = model.predict(x);
+  const probs = Array.from(out.dataSync(), v => v / 256);
+  x.dispose(); out.dispose();
+  return probs.map((p, i) => ({p, name: pretty(meta.classes[i]), i})).sort((a, b) => b.p - a.p);
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function showSingle(img, name, label) {
+  const shown = new Image(); shown.src = img.src; shown.alt = name;
+  $("drop").replaceChildren(shown);
+  $("name").textContent = name;
+  const top = classify(img).slice(0, 4).filter(t => t.p > 0);
+  window.lastResult = {name, top};
+  $("lead").textContent = "This image shows";
+  $("verdict").textContent = top[0].name;
+  const ok = top[0].i === label;  // the true class is only known for the test images
+  $("check").textContent = label == null ? "" : ok ? "Correct" : "Wrong, the label is " + pretty(meta.classes[label]);
+  $("check").className = ok || label == null ? "check" : "check bad";
+  $("bars").replaceChildren(...top.map((t, k) => {
+    const row = el("div", k ? "bar" : "bar top"), track = el("div"), fill = el("i");
+    row.append(el("span", "", t.name), el("b", "", (t.p * 100).toFixed(1) + " %"), track); track.append(fill);
+    return row;
+  }));
+  $("bars").offsetWidth;  // start the bars at zero, then let them grow
+  $("bars").querySelectorAll("i").forEach((f, k) => { f.style.transform = `scaleX(${top[k].p})`; });
+}
+
+async function classifyAll() {
+  $("single").hidden = true; $("batch").hidden = false;
+  const cells = meta.tiles.map(t => { const c = el("div", "cell"), im = new Image(); im.src = t.file; im.alt = ""; c.append(im, el("span")); return c; });
+  $("grid").replaceChildren(...cells); $("wrong").replaceChildren(); $("back").hidden = true;
+  await Promise.all(cells.map(c => c.firstChild.decode()));
+  let right = 0; window.batchResult = [];
+  $("score").textContent = "0"; $("scoreText").textContent = "";
+  for (let k = 0; k < cells.length; k++) {
+    await window.pause();
+    const top = classify(cells[k].firstChild)[0], ok = top.i === meta.tiles[k].label, truth = pretty(meta.classes[meta.tiles[k].label]);
+    right += ok; window.batchResult.push(top.i);
+    cells[k].className = "cell done" + (ok ? "" : " bad");
+    cells[k].lastChild.textContent = top.name;
+    $("score").textContent = right;
+    $("scoreText").textContent = `right out of ${k + 1} images`;
+    if (!ok) { const li = el("li"); li.append(el("b", "", top.name), el("span", "", "should be " + truth)); $("wrong").append(li); }
+  }
+  $("back").hidden = false;
+}
+
+// Dragging from the tray (mouse and touch), written with pointer events so it also works on phones.
+function makeDraggable(card, tile) {
+  const img = card.querySelector("img");
+  const use = () => { card.classList.add("used"); showSingle(img, tile.file.split("/").pop(), tile.label); };
+  card.addEventListener("pointerdown", e => {
+    if (!model || e.button) return;
+    const x0 = e.clientX, y0 = e.clientY, box = img.getBoundingClientRect(); let ghost;
+    const inDrop = ev => { const r = $("drop").getBoundingClientRect(); return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; };
+    const move = ev => {
+      if (!ghost && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 6) { ghost = new Image(); ghost.src = img.src; ghost.className = "ghost"; ghost.style.width = ghost.style.height = box.width + "px"; document.body.append(ghost); }
+      if (ghost) { ghost.style.transform = `translate(${box.left + ev.clientX - x0}px,${box.top + ev.clientY - y0}px)`; $("drop").classList.toggle("over", inDrop(ev)); }
+    };
+    const end = ev => {
+      removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
+      $("drop").classList.remove("over");
+      if (ghost) ghost.remove();
+      if (ev.type === "pointerup" && (!ghost || inDrop(ev))) use();
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  });
+  card.addEventListener("keydown", e => { if (e.key === "Enter" && model) use(); });
+}
+
+function ownFile(f) {
+  if (!f || !model || !f.type.startsWith("image/")) return;
+  const img = new Image(); img.onload = () => showSingle(img, f.name); img.src = URL.createObjectURL(f);
+}
+$("file").addEventListener("change", e => { ownFile(e.target.files[0]); e.target.value = ""; });
+addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("over"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
+addEventListener("drop", e => { e.preventDefault(); $("drop").classList.remove("over"); ownFile(e.dataTransfer.files[0]); });
+$("all").addEventListener("click", classifyAll);
+$("back").addEventListener("click", () => { $("batch").hidden = true; $("single").hidden = false; });
+
+async function start() {
+  meta = await (await fetch("tiles.json")).json();
+  // ?show=airplane_004,harbor_025 puts these images first in the tray
+  const first = (new URLSearchParams(location.search).get("show") || "").split(",").filter(Boolean);
+  const rank = t => { const k = first.findIndex(f => t.file.includes(f)); return k < 0 ? first.length : k; };
+  for (const t of [...meta.tiles].sort((a, b) => rank(a) - rank(b))) {
+    const card = el("div", "file"), img = new Image(); img.src = t.file; img.alt = "";
+    card.tabIndex = 0; card.append(img, el("span", "", pretty(meta.classes[t.label]))); makeDraggable(card, t); $("files").append(card);
+  }
+  const buf = await (await fetch("model.tflite")).arrayBuffer();
+  tflite.setWasmPath("lib/");
+  model = await tflite.loadTFLiteModel(buf, {numThreads: 1});
+  $("status").textContent = `MobileNetV2, 8-bit, ${(buf.byteLength / 1e6).toFixed(1)} MB, running in this browser`;
+  $("all").disabled = false;
+  await Promise.all([...document.images].map(i => i.decode()));
+  window.ready = true;
+}
+start().catch(err => { $("status").textContent = "Could not start: " + err.message; console.error(err); });
+</script>
+</body>
+</html>

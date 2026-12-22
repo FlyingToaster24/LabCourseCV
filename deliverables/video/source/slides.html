@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video slides</title>
+<!-- Still slides of the project video, 1920 x 1080. Serve the repo root and open
+     deliverables/video/source/slides.html?s=title | steps | result
+     All numbers: test rows of 18 Dec 2026 in results/results.csv and results/robustness/qat_final_int8.csv. -->
+<style>
+  :root { --text: #16181a; --second: #5b6167; --line: #d9dcdf; --blue: #0065BD; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #fff; }
+  body { font: 400 34px/1.4 Inter, sans-serif; color: var(--text); }
+  .slide { display: none; position: absolute; inset: 0; }
+  body[data-s=title] #title, body[data-s=steps] #steps, body[data-s=result] #result { display: block; }
+  h1 { font: 600 76px/1.1 "Inter Display", Inter, sans-serif; letter-spacing: -.015em; }
+  .small { font-size: 28px; line-height: 1.45; color: var(--second); }
+
+  body.play .in { animation: rise 450ms ease-out both; animation-delay: calc(var(--i) * 350ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+  /* title */
+  #title .copy { position: absolute; left: 96px; top: 96px; bottom: 90px; width: 660px; }
+  #title h1 { font-size: 104px; line-height: 1.04; letter-spacing: -.022em; margin-top: -14px; }
+  #title .lead { font-size: 40px; line-height: 1.4; margin-top: 48px; width: 600px; }
+  #title .foot { position: absolute; left: 0; bottom: 0; }
+  #title .foot p + p { margin-top: 20px; }
+  #title .grid { position: absolute; right: 0; top: 0; width: 1080px; height: 1080px;
+                 display: grid; grid-template: repeat(4, 1fr) / repeat(4, 1fr); gap: 4px; }
+  #title .grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* steps */
+  #steps h1, #result h1 { position: absolute; left: 96px; top: 84px; white-space: nowrap; }
+  #steps .table { position: absolute; left: 96px; right: 96px; top: 222px; }
+  #steps .row { display: grid; grid-template-columns: 736px 190px 296px 164px 171px 171px; align-items: center;
+                height: 128px; border-top: 1px solid var(--line); }
+  #steps .row:last-child { border-bottom: 1px solid var(--line); }
+  #steps .head { height: 88px; border: 0; align-items: end; padding-bottom: 14px; font-size: 28px; line-height: 1.25; color: var(--second); }
+  #steps .name { font-weight: 600; font-size: 36px; line-height: 1.3; }
+  #steps .why { font-size: 28px; line-height: 1.35; color: var(--second); margin-top: 2px; }
+  #steps .num { text-align: right; font-size: 36px; font-variant-numeric: tabular-nums; }
+  #steps .acc { font-weight: 600; font-size: 36px; font-variant-numeric: tabular-nums; }
+  #steps .axis { position: relative; height: 100%; margin-right: 16px;
+                 border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  #steps .axis::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+  #steps .axis i { position: absolute; top: 50%; left: calc((var(--v) - 90) / 5 * 100%); width: 18px; height: 18px;
+                   margin: -9px 0 0 -9px; border-radius: 50%; background: var(--text); }
+  #steps .ticks { display: flex; justify-content: space-between; margin: 0 -18px 0 -34px; }
+  #steps .pick .name, #steps .pick .acc, #steps .pick .num { color: var(--blue); font-weight: 600; }
+  #steps .pick .axis i { background: var(--blue); width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+  #steps .note { position: absolute; left: 96px; bottom: 68px; }
+
+  /* result */
+  #result .nums { position: absolute; left: 96px; right: 96px; top: 244px; display: grid;
+                  grid-template-columns: repeat(3, 1fr); column-gap: 60px; }
+  #result .nums > div { border-top: 1px solid var(--line); padding-top: 26px; }
+  #result .big { font: 600 136px/1.1 "Inter Display", Inter, sans-serif; letter-spacing: -.03em; color: var(--blue); margin: 6px 0 14px -4px; white-space: nowrap; }
+  #result .big span { font-size: 64px; letter-spacing: -.01em; margin-left: 14px; }
+  #result .what { font-weight: 600; font-size: 36px; }
+  #result .limits { position: absolute; left: 96px; right: 96px; top: 738px; border-top: 1px solid var(--line); padding-top: 32px; }
+  #result .limits h2 { font-size: 36px; font-weight: 600; line-height: 1.3; }
+  #result .cols { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 60px; }
+  #result .cols p { font-size: 34px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<section class="slide" id="title">
+  <div class="copy">
+    <h1 class="in" style="--i:0">What does this aerial image show?</h1>
+    <p class="lead in" style="--i:1">Our 2.8&nbsp;MB neural network answers directly on the device.</p>
+    <div class="foot small in" style="--i:2">
+      <p>MobileNetV2 trained on NWPU-RESISC45,<br>45 types of scene</p>
+      <p>Alper, Hasan, Denis, Kevin<br>TUM Lab Course<br>Mobile Computer Vision, W26/27</p>
+    </div>
+  </div>
+  <div class="grid in" style="--i:3"></div>
+</section>
+
+<section class="slide" id="steps">
+  <h1 class="in" style="--i:0">How we got to this model</h1>
+  <div class="table">
+    <div class="row head in" style="--i:1">
+      <div>Step</div><div>Test<br>accuracy</div><div class="ticks"><span>90 %</span><span>95 %</span></div>
+      <div class="num" style="font-size:28px">Model<br>file</div><div class="num" style="font-size:28px">Zipped<br>file</div><div class="num" style="font-size:28px">Time per<br>image</div>
+    </div>
+    <div class="row in" style="--i:2">
+      <div><p class="name">Baseline</p><p class="why">MobileNetV2, pretrained on ImageNet</p></div>
+      <div class="acc">91.10 %</div><div class="axis"><i style="--v:91.10"></i></div>
+      <div class="num">9.1 MB</div><div class="num">8.5 MB</div><div class="num">5.7 ms</div>
+    </div>
+    <div class="row in" style="--i:3">
+      <div><p class="name">Tuned training</p><p class="why">Learning rate falls gradually, no early stop</p></div>
+      <div class="acc">93.70 %</div><div class="axis"><i style="--v:93.70"></i></div>
+      <div class="num">9.1 MB</div><div class="num">8.5 MB</div><div class="num">5.7 ms</div>
+    </div>
+    <div class="row in" style="--i:4">
+      <div><p class="name">Data augmentation</p><p class="why">Training images rotated, recoloured and blended</p></div>
+      <div class="acc">94.21 %</div><div class="axis"><i style="--v:94.21"></i></div>
+      <div class="num">9.1 MB</div><div class="num">8.4 MB</div><div class="num">5.7 ms</div>
+    </div>
+    <div class="row pick in" style="--i:5">
+      <div><p class="name">8-bit model, used in this demo</p><p class="why">Quantization-aware: training simulates the rounding</p></div>
+      <div class="acc">93.90 %</div><div class="axis"><i style="--v:93.90"></i></div>
+      <div class="num">2.8 MB</div><div class="num">2.2 MB</div><div class="num">3.5 ms</div>
+    </div>
+    <div class="row in" style="--i:6">
+      <div><p class="name">Half of the weights pruned, also 8-bit</p><p class="why">Zeros zip well, but do not make the model faster</p></div>
+      <div class="acc">93.49 %</div><div class="axis"><i style="--v:93.49"></i></div>
+      <div class="num">2.8 MB</div><div class="num">1.7 MB</div><div class="num">3.5 ms</div>
+    </div>
+  </div>
+  <p class="note small in" style="--i:7">Accuracy on 6,300 test images. Time on one desktop CPU core.</p>
+</section>
+
+<section class="slide" id="result">
+  <h1 class="in" style="--i:0">Small and accurate, and fast on a desktop CPU</h1>
+  <div class="nums">
+    <div class="in" style="--i:1">
+      <p class="what">Test accuracy</p>
+      <p class="big">93.90<span>%</span></p>
+      <p class="small">Target: 90 % or more</p>
+    </div>
+    <div class="in" style="--i:2">
+      <p class="what">File size</p>
+      <p class="big">2.8<span>MB</span></p>
+      <p class="small">Target: 5 MB or less as INT8<br>Course limit: 20 MB</p>
+    </div>
+    <div class="in" style="--i:3">
+      <p class="what">Time per image, desktop CPU</p>
+      <p class="big">3.5<span>ms</span></p>
+      <p class="small">Course hardware: not measured yet</p>
+    </div>
+  </div>
+  <div class="limits">
+    <div class="cols">
+      <h2 class="in" style="--i:4">Where it still fails</h2>
+      <p class="in" style="--i:5">Noise, blur, haze and similar cut accuracy from 94.7 to 80.0&nbsp;% on 2,250 images. Strong motion blur is worst: 38.0&nbsp;%.</p>
+      <p class="in" style="--i:6">Classes that look alike from above get mixed up. An earlier 8-bit version most often confused palace and church.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const s = new URLSearchParams(location.search).get('s');
+  document.body.dataset.s = ['title', 'steps', 'result'].includes(s) ? s : 'title';
+  const tiles = ['island_027', 'harbor_025', 'roundabout_002', 'beach_007',
+                 'stadium_005', 'rectangular_farmland_027', 'airplane_004', 'lake_004',
+                 'parking_lot_008', 'river_004', 'storage_tank_002', 'circular_farmland_007',
+                 'snowberg_016', 'intersection_001', 'church_010', 'baseball_diamond_053'];
+  const grid = document.querySelector('#title .grid');
+  const imgs = tiles.map(t => {
+    const im = new Image();
+    im.alt = '';
+    im.src = '../../../deploy/web/tiles/' + t + '.jpg';
+    grid.append(im);
+    return im.decode();
+  });
+  Promise.all([document.fonts.ready, ...imgs]).then(() => { window.ready = true; });
+</script>
+</body>
+</html>
