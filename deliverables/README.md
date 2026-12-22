@@ -15,6 +15,8 @@ MP4, no sound, max 120 s, ideally 2–3 slides. Upload by 22 Jan 23:59, poster s
 that script. Changes made by hand in PowerPoint are lost when the script runs again, so stop using the script once you edit by hand.
 
 - When `latency_device_ms` of `qat_final` (int8, test) is filled in, the poster shows that time instead of the desktop time.
+- Header, footer, logos and the chair's QR code follow the course template (`Poster_BGD_template.pptx` on Moodle); its two images
+  are in `poster/assets/template/`.
 - Images: `python scripts/poster_assets.py`. The header tiles, their predictions and the four mistakes all come from `qat_final` INT8.
 
 ## Headline numbers (test set, 6,300 tiles)

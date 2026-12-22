@@ -34,11 +34,11 @@ ASSETS = OUT / "assets"
 
 TITLE = ["Sorting aerial images on board", "with a 2.8 MB model"]
 AUTHORS = "Yiğitalp, Hasan, Denis, Kevin"
-AFFILIATION = [
-    "Lab Course Mobile Computer Vision, winter 2026/27",
-    "Technical University of Munich, Department of Aerospace and Geodesy",
-    "Professorship for Big Geospatial Data Management",
-]
+COURSE = "Lab Course Mobile Computer Vision, winter 2026/27"
+# Wording, TUM logo, professorship logo and QR code come from the course template (Poster_BGD_template.pptx).
+DEPARTMENT = ["Department of Aerospace and Geodesy", "TUM School of Engineering and Design", "Technische Universität München"]
+ADDRESS = ["**Technical University of Munich**", "Professorship for Big Geospatial Data Management",
+           "Department of Aerospace and Geodesy", "Lise-Meitner-Straße 9, 85521 Ottobrunn, Germany"]
 
 W, H = 841, 1189
 MARGIN = 38
@@ -217,27 +217,43 @@ def nice(name: str) -> str:
 # ------------------------------------------------------------------ header with one tile per class
 
 
+def tum_logo(x, y, w, color):
+    """The TUM logo as a vector shape, outline as in the course template (73 x 38 units)."""
+    outline = [(28, 0), (28, 31), (36, 31), (36, 0), (73, 0), (73, 38), (66, 38), (66, 7), (58, 7), (58, 38), (51, 38), (51, 7),
+               (43, 7), (43, 38), (21, 38), (21, 7), (14, 7), (14, 38), (7, 38), (7, 7), (0, 7), (0, 0)]
+    k = w / 73
+    fb = slide.shapes.build_freeform(Mm(x + outline[0][0] * k), Mm(y + outline[0][1] * k), scale=1.0)
+    fb.add_line_segments([(Mm(x + a * k), Mm(y + b * k)) for a, b in outline[1:]], close=True)
+    s = fb.convert_to_shape()
+    s.name = "TUM logo"
+    flat(s)
+    s.fill.solid()
+    s.fill.fore_color.rgb = rgb(color)
+    s.line.fill.background()
+
+
 def header() -> float:
-    bottom = 370
+    bottom = 368
     rect(0, 0, W, bottom, NAVY)
-    text(MARGIN, 28, 765, 104, TITLE, size=124, color=WHITE, bold=True, spacing=0.94)
-    text(MARGIN, 134, 370, 34, [
-        f"45 kinds of scene, {top1(QAT, 'int8'):.1f} % correct on unseen", f"images, {latency(QAT, 'int8'):.1f} ms per image"],
-         size=34, color=SKY)
-    text(col_x(2), 135, span(2), 14, AUTHORS, size=29, color=WHITE, bold=True)
-    text(col_x(2), 148, span(2), 30, AFFILIATION, size=20, color=SKY)
+    text(MARGIN, 21, 400, 38, DEPARTMENT, size=28, color=SKY, spacing=1.0)
+    tum_logo(W - MARGIN - 70, 22, 70, WHITE)
+    text(MARGIN, 67, 765, 96, TITLE, size=116, color=WHITE, bold=True, spacing=0.92)
+    text(MARGIN, 160, span(2), 14, f"45 kinds of scene, {top1(QAT, 'int8'):.1f} % correct on unseen images, {latency(QAT, 'int8'):.1f} ms per image",
+         size=29, color=SKY)
+    text(col_x(2) + 24, 160, span(2) - 24, 14, AUTHORS, size=29, color=WHITE, bold=True, align="r")
+    text(col_x(2), 174, span(2), 10, COURSE, size=21, color=SKY, align="r")
 
     tiles = read_csv(ASSETS / "tile_predictions.csv")
     right = sum(t["class"] == t["predicted"] for t in tiles)
-    text(MARGIN, 179, 765, 11, f"One test tile per class. The final model gets {right} of these 45 right. "
-         "Yellow frames are its mistakes, with its answer below.", size=23, color=WHITE)
+    text(MARGIN, 178, 520, 11, f"One test tile per class. The final model gets {right} of these 45 right. "
+         "Yellow frames are its mistakes, with its answer below.", size=21, color=WHITE)
 
     gutter, th = 2.2, 42
     pitch = (W - 2 * MARGIN + gutter) / 15
     tw = pitch - gutter
     g = group("Tiles, one per class")
     for i, t in enumerate(tiles):
-        x, y = MARGIN + (i % 15) * pitch, 192 + (i // 15) * 58.5
+        x, y = MARGIN + (i % 15) * pitch, 190 + (i // 15) * 58.5
         picture(ASSETS / "tiles" / f"{t['class']}.jpg", x, y, tw, th, f"Aerial tile: {nice(t['class'])}", on=g)
         ok = t["class"] == t["predicted"]
         label = SHORT.get(t["class"], nice(t["class"]))
@@ -558,12 +574,18 @@ def recommendation(y):
 
 def footer(y):
     rule(MARGIN, y, W - MARGIN, y)
-    text(MARGIN, y + 6, 640, 26, [
+    top, size = y + 5.5, 30
+    picture(ASSETS / "template" / "professorship_logo.png", MARGIN, top, size, size, "Logo of the Professorship for Big Geospatial Data Management")
+    text(MARGIN + size + 7, top, 172, size, ADDRESS, size=19, color=INK, anchor="m", spacing=1.0)
+    text(col_x(1) + 34, top, 292, size, [
         "Data: Cheng, Han, Lu, “Remote Sensing Image Scene Classification: Benchmark and State of the Art”, Proc. IEEE, 2017. "
-        "Network: Sandler et al., “MobileNetV2: Inverted Residuals and Linear Bottlenecks”, CVPR 2018.",
-        "Built with TensorFlow, TF Model Optimization Toolkit and TensorFlow Lite."], size=18, color=MUTED)
-    text(W - MARGIN - 125, y + 5, 95, 24, ["**Code and all results**", "github.com/", "FlyingToaster24/LabCourseCV"], size=17, color=INK, align="r")
-    picture(ASSETS / "qr_repo.png", W - MARGIN - 25, y + 4.5, 25, 25, "QR code to the GitHub repository")
+        "Network: Sandler et al., “MobileNetV2: Inverted Residuals and Linear Bottlenecks”, CVPR 2018. "
+        "Built with TensorFlow, TF Model Optimization Toolkit and TensorFlow Lite."], size=17, color=MUTED, anchor="m", spacing=1.0)
+    right = W - MARGIN
+    picture(ASSETS / "template" / "professorship_qr.png", right - size, top, size, size, "QR code of the professorship, from the course template")
+    text(right - size - 46, top, 42, size, "**The chair**", size=17, align="r", anchor="m")
+    picture(ASSETS / "qr_repo.png", right - size - 82, top, size, size, "QR code to the GitHub repository")
+    text(right - size - 130, top, 44, size, ["**Our code**", "**and results**"], size=17, align="r", anchor="m")
 
 
 # ------------------------------------------------------------------ build
@@ -580,13 +602,13 @@ def set_theme_font(font: str) -> None:
 def main() -> None:
     set_theme_font("Arial")
     header()
-    intro(386)
-    methods(517)
-    robustness(766)
-    mistakes(766)
-    comparison(950)
-    recommendation(950)
-    footer(1147)
+    intro(382)
+    methods(512)
+    robustness(760)
+    mistakes(760)
+    comparison(943)
+    recommendation(943)
+    footer(1138)
     prs.core_properties.title = " ".join(TITLE)
     prs.core_properties.author = AUTHORS
     OUT.mkdir(parents=True, exist_ok=True)
